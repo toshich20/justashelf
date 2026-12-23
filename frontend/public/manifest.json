@@ -1,0 +1,16 @@
+{
+  "name": "JustAShelf",
+  "short_name": "JustAShelf",
+  "description": "Self-hosted TUI-style catalog for movies, places, products, recipes, and notes",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0e14",
+  "theme_color": "#0c0e14",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

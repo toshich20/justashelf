@@ -1,0 +1,61 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: justashelf
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:db}:${POSTGRES_PORT:5432}/${POSTGRES_DB:justashelf}
+    username: ${POSTGRES_USER:justashelf}
+    password: ${POSTGRES_PASSWORD:justashelf}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:justashelf-dev-secret-change-me-in-production-32bytes-minimum}
+    expiration-ms: ${JWT_EXPIRATION_MS:2592000000}
+  storage:
+    upload-dir: ${UPLOAD_DIR:/app/uploads}
+  ai:
+    base-url: ${AI_BASE_URL:http://ollama:11434/v1}
+    api-key: ${AI_API_KEY:ollama}
+    model: ${AI_MODEL:gemma3:4b}
+    vision-model: ${AI_VISION_MODEL:gemma3:4b}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:150}
+    web-search-enabled: ${AI_WEB_SEARCH_ENABLED:true}
+    cloud-enabled: ${AI_CLOUD_ENABLED:false}
+    cloud-base-url: ${AI_CLOUD_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+    cloud-api-key: ${AI_CLOUD_API_KEY:}
+    cloud-models: ${AI_CLOUD_MODELS:gemini-3.5-flash-lite,gemini-3.1-flash-lite}
+    cloud-timeout-seconds: ${AI_CLOUD_TIMEOUT_SECONDS:35}
+    cloud-cooldown-minutes: ${AI_CLOUD_COOLDOWN_MINUTES:20}
+  media:
+    youtube-cookies-path: ${YOUTUBE_COOKIES_PATH:/app/config/youtube-cookies.txt}
+    whisper-base-url: ${WHISPER_BASE_URL:http://172.30.0.10:8000/v1}
+    whisper-model: ${WHISPER_MODEL:Systran/faster-whisper-small}
+    max-audio-duration-seconds: ${MEDIA_MAX_DURATION_SECONDS:600}
+  proxy:
+    ru-host: ${RU_PROXY_HOST:172.30.0.52}
+    ru-port: ${RU_PROXY_PORT:8888}
+    ru-domains: ${RU_PROXY_DOMAINS:}
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    bot-username: ${TELEGRAM_BOT_USERNAME:}
+    public-url: ${APP_PUBLIC_URL:https://justashelf.tohaserver.com}
+
+logging:
+  level:
+    dev.justashelf: INFO

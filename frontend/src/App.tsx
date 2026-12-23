@@ -1,0 +1,835 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api, getToken, setToken } from './api';
+import { AddEditModal } from './components/AddEditModal';
+import { AuthScreen } from './components/AuthScreen';
+import { AvatarModal } from './components/AvatarModal';
+import { CategoriesView } from './components/CategoriesView';
+import { FriendsView } from './components/FriendsView';
+import { HelpModal } from './components/HelpModal';
+import { ItemDetailPanel } from './components/ItemDetailPanel';
+import { TelegramLinkModal } from './components/TelegramLinkModal';
+import { TuiPanel } from './components/TuiPanel';
+import { UserAvatar } from './components/UserAvatar';
+import { YouTubeAuthModal } from './components/YouTubeAuthModal';
+import type { AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
+
+type ActiveTab = 'shelf' | 'friends' | 'categories';
+
+const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
+  INBOX: { label: '[inbox]', color: '#e0af68', next: 'SAVED' },
+  SAVED: { label: '[saved]', color: '#7dcfff', next: 'DONE' },
+  DONE: { label: '[done]', color: '#9ece6a', next: 'SAVED' },
+  ARCHIVED: { label: '[archived]', color: '#565f89', next: 'SAVED' },
+};
+
+export default function App() {
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [authChecked, setAuthChecked] = useState(false);
+
+  const [activeTab, setActiveTab] = useState<ActiveTab>('shelf');
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [editingCategoryId, setEditingCategoryId] = useState<number | null>(null);
+  const [items, setItems] = useState<Item[]>([]);
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [telegramStatus, setTelegramStatus] = useState<TelegramStatus | null>(null);
+  const [incomingFriendCount, setIncomingFriendCount] = useState(0);
+
+  // Filters
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<ItemStatus | null>(null);
+  const [privacyFilter, setPrivacyFilter] = useState<'all' | 'public' | 'private'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState<string | null>(null);
+
+  // Selection & modals
+  const [selectedItemId, setSelectedItemId] = useState<number | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<Item | null>(null);
+  const [reanalyzeOnOpen, setReanalyzeOnOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [ytAuthOpen, setYtAuthOpen] = useState(false);
+  const [tgModalOpen, setTgModalOpen] = useState(false);
+  const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [loadingItems, setLoadingItems] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // Check existing JWT on load
+  useEffect(() => {
+    async function initAuth() {
+      if (!getToken()) {
+        setAuthChecked(true);
+        return;
+      }
+      try {
+        const profile = await api.me();
+        setUser(profile);
+      } catch {
+        setToken(null);
+      } finally {
+        setAuthChecked(true);
+      }
+    }
+    void initAuth();
+  }, []);
+
+  const loadCategories = useCallback(async () => {
+    const cats = await api.listCategories();
+    setCategories(cats);
+  }, []);
+
+  const loadItems = useCallback(async () => {
+    setLoadingItems(true);
+    try {
+      const list = await api.listItems({
+        categoryId: selectedCategoryId,
+        status: selectedStatus,
+        isPrivate: privacyFilter === 'all' ? null : privacyFilter === 'private',
+        q: searchQuery,
+        tag: selectedTag || undefined,
+      });
+      setItems(list);
+      setSelectedItemId((prev) => {
+        if (prev && list.some((i) => i.id === prev)) return prev;
+        return list[0]?.id ?? null;
+      });
+    } finally {
+      setLoadingItems(false);
+    }
+  }, [selectedCategoryId, selectedStatus, privacyFilter, searchQuery, selectedTag]);
+
+  const loadMetaStatus = useCallback(async () => {
+    try {
+      const [ai, fr, tg] = await Promise.all([api.aiStatus(), api.getFriends(), api.telegramStatus()]);
+      setAiStatus(ai);
+      setIncomingFriendCount(fr.incomingRequests.length);
+      setTelegramStatus(tg);
+    } catch {
+      // non-fatal
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    void loadCategories();
+    void loadMetaStatus();
+  }, [user, loadCategories, loadMetaStatus]);
+
+  useEffect(() => {
+    if (!user) return;
+    const t = setTimeout(() => {
+      void loadItems();
+    }, 120);
+    return () => clearTimeout(t);
+  }, [user, loadItems]);
+
+  const selectedItem = useMemo(
+    () => items.find((i) => i.id === selectedItemId) || null,
+    [items, selectedItemId]
+  );
+
+  // Collect popular tags across visible items
+  const allTags = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) {
+      for (const t of item.tags) {
+        counts.set(t, (counts.get(t) || 0) + 1);
+      }
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 14)
+      .map(([tag]) => tag);
+  }, [items]);
+
+  // Global TUI keyboard shortcuts
+  useEffect(() => {
+    if (!user) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (modalOpen) return;
+      const target = e.target as HTMLElement | null;
+      const isTyping =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (e.key === 'Escape') {
+        if (tgModalOpen) setTgModalOpen(false);
+        else if (ytAuthOpen) setYtAuthOpen(false);
+        else if (helpOpen) setHelpOpen(false);
+        else if (isTyping) target?.blur();
+        return;
+      }
+
+      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (e.key === '?') {
+        e.preventDefault();
+        setHelpOpen((v) => !v);
+      } else if (e.key === 'n') {
+        e.preventDefault();
+        setEditingItem(null);
+        setReanalyzeOnOpen(false);
+        setModalOpen(true);
+      } else if (e.key === '1') {
+        setActiveTab('shelf');
+      } else if (e.key === '2') {
+        setActiveTab('friends');
+      } else if (e.key === '3') {
+        setActiveTab('categories');
+      } else if (e.key === '/' && activeTab === 'shelf') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if ((e.key === 'j' || e.key === 'ArrowDown') && activeTab === 'shelf' && items.length > 0) {
+        e.preventDefault();
+        const idx = items.findIndex((i) => i.id === selectedItemId);
+        const next = items[Math.min(items.length - 1, idx + 1)] || items[0];
+        setSelectedItemId(next.id);
+      } else if ((e.key === 'k' || e.key === 'ArrowUp') && activeTab === 'shelf' && items.length > 0) {
+        e.preventDefault();
+        const idx = items.findIndex((i) => i.id === selectedItemId);
+        const prev = items[Math.max(0, idx - 1)] || items[0];
+        setSelectedItemId(prev.id);
+      } else if ((e.key === 'ArrowRight' || e.key === 'l') && activeTab === 'shelf' && categories.length > 0) {
+        e.preventDefault();
+        const order: (number | null)[] = [null, ...categories.map((c) => c.id)];
+        const cur = order.indexOf(selectedCategoryId);
+        const next = order[(cur + 1) % order.length];
+        setSelectedCategoryId(next);
+      } else if ((e.key === 'ArrowLeft' || e.key === 'h') && activeTab === 'shelf' && categories.length > 0) {
+        e.preventDefault();
+        const order: (number | null)[] = [null, ...categories.map((c) => c.id)];
+        const cur = order.indexOf(selectedCategoryId);
+        const prev = order[(cur - 1 + order.length) % order.length];
+        setSelectedCategoryId(prev);
+      } else if (e.key === ' ' && activeTab === 'shelf' && selectedItem) {
+        e.preventDefault();
+        void handleQuickStatus(selectedItem, STATUS_BADGE[selectedItem.status].next);
+      } else if ((e.key === 'e' || e.key === 'Enter') && activeTab === 'shelf' && selectedItem) {
+        e.preventDefault();
+        setEditingItem(selectedItem);
+        setReanalyzeOnOpen(false);
+        setModalOpen(true);
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
+
+  // Smoothly keep the arrow-selected shelf item visible inside the scroll container
+  useEffect(() => {
+    if (activeTab !== 'shelf' || !selectedItemId) return;
+    const el = document.querySelector(`[data-shelf-item-id="${selectedItemId}"]`);
+    if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [activeTab, selectedItemId]);
+
+  async function handleQuickStatus(item: Item, nextStatus: ItemStatus) {
+    try {
+      const updated = await api.patchItemStatus(item.id, nextStatus);
+      setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
+    } catch {
+      // ignore
+    }
+  }
+
+  async function handleDelete(item: Item) {
+    if (!confirm(`Удалить «${item.title}» с полки?`)) return;
+    await api.deleteItem(item.id);
+    await Promise.all([loadItems(), loadCategories()]);
+  }
+
+  function handleLogout() {
+    setToken(null);
+    setUser(null);
+    setItems([]);
+    setCategories([]);
+  }
+
+  function previewMetadataLine(item: Item): string {
+    const m = item.metadata || {};
+    const parts: string[] = [];
+    for (const key of ['year', 'rating', 'price', 'store', 'city', 'place_type', 'prep_time', 'author']) {
+      const v = m[key];
+      if (v !== undefined && v !== null && String(v).trim() !== '') {
+        parts.push(`${key}:${v}`);
+      }
+      if (parts.length >= 3) break;
+    }
+    return parts.join(' · ');
+  }
+
+  if (!authChecked) {
+    return (
+      <div className="min-h-screen bg-[#0c0e14] flex items-center justify-center text-xs text-[#7dcfff]">
+        &gt;&gt; initializing justashelf...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthScreen onSuccess={(u) => setUser(u)} />;
+  }
+
+  return (
+    <div className="min-h-screen bg-[#0c0e14] text-[#c0caf5] flex flex-col">
+      {/* Top TUI Command Bar */}
+      <header className="border-b border-[#262b3d] bg-[#11131b] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveTab('shelf')}
+            className="text-xs font-bold tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer"
+          >
+            JUSTASHELF
+          </button>
+
+          <nav className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setActiveTab('shelf')}
+              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                activeTab === 'shelf'
+                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+              }`}
+            >
+              [1] полка
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('friends');
+                void loadMetaStatus();
+              }}
+              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                activeTab === 'friends'
+                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+              }`}
+            >
+              [2] друзья
+              {incomingFriendCount > 0 && (
+                <span className="ml-1 text-[#f7768e] font-bold">({incomingFriendCount})</span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('categories')}
+              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                activeTab === 'categories'
+                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+              }`}
+            >
+              [3] категории
+            </button>
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          {aiStatus && (
+            <div className="flex items-center gap-1.5">
+              <div
+                title={`${aiStatus.baseUrl} — ${aiStatus.message}`}
+                className="hidden md:flex items-center gap-1.5 text-[0.72rem] px-2 py-1 border border-[#262b3d] bg-[#0c0e14]"
+              >
+                <span className={aiStatus.available ? 'text-[#9ece6a]' : 'text-[#e0af68]'}>
+                  {aiStatus.available ? '●' : '○'}
+                </span>
+                <span className="text-[#7982a9]">AI:</span>
+                <span className="text-[#c0caf5]">{aiStatus.model}</span>
+              </div>
+              {aiStatus.canManageCookies && (
+                <button
+                  type="button"
+                  onClick={() => setYtAuthOpen(true)}
+                  title="Настройка YouTube cookies.txt для субтитров и Whisper-транскрибации"
+                  className={`text-[0.72rem] px-2 py-1 border cursor-pointer transition-colors ${
+                    aiStatus.youtubeCookiesConfigured
+                      ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
+                      : 'border-[#e0af68]/50 bg-[#e0af68]/10 text-[#e0af68] hover:border-[#7dcfff]'
+                  }`}
+                >
+                  {aiStatus.youtubeCookiesConfigured ? '[YT: ✓]' : '[YT: auth]'}
+                </button>
+              )}
+              {telegramStatus && (
+                <button
+                  type="button"
+                  onClick={() => setTgModalOpen(true)}
+                  title={
+                    telegramStatus.linked
+                      ? 'Telegram привязан — нажмите для управления или перепривязки'
+                      : 'Получить одноразовый код для привязки Telegram-бота'
+                  }
+                  className={`text-[0.72rem] px-2 py-1 border cursor-pointer transition-colors ${
+                    telegramStatus.linked
+                      ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
+                      : 'border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff] hover:border-[#7dcfff]'
+                  }`}
+                >
+                  {telegramStatus.linked ? '[Telegram: авторизован]' : '[получить код для Telegram]'}
+                </button>
+              )}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setEditingItem(null);
+              setReanalyzeOnOpen(false);
+              setModalOpen(true);
+            }}
+            className="tui-btn tui-btn-primary py-1 font-semibold"
+          >
+            [+ добавить (n)]
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            title="Горячие клавиши (?)"
+            className="tui-btn py-1 px-2 text-[#7982a9]"
+          >
+            [?]
+          </button>
+
+          <div className="flex items-center gap-2 pl-2 border-l border-[#262b3d] text-xs">
+            <button
+              type="button"
+              onClick={() => setAvatarModalOpen(true)}
+              title="Изменить аватарку профиля"
+              className="flex items-center gap-2 hover:opacity-90 cursor-pointer group"
+            >
+              <UserAvatar
+                username={user.username}
+                displayName={user.displayName}
+                avatarUrl={user.avatarUrl}
+                size="sm"
+                className="group-hover:border-[#7dcfff] transition-colors"
+              />
+              <span className="text-[#73daca] group-hover:underline">@{user.username}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer text-[0.72rem]"
+            >
+              [exit]
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content Workspace */}
+      <main className="flex-1 p-3 sm:p-4 max-w-[1920px] w-full mx-auto">
+        {activeTab === 'shelf' && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            {/* Left Sidebar: Shelves, Status, Privacy, Tags */}
+            <aside className="lg:col-span-3 space-y-4">
+              <TuiPanel title="shelves (←→)" rightLabel={`[${categories.length}]`}>
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategoryId(null)}
+                    className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between cursor-pointer transition-colors ${
+                      selectedCategoryId === null
+                        ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                        : 'border-transparent hover:bg-[#161925] text-[#c0caf5]'
+                    }`}
+                  >
+                    <span>* все полки</span>
+                    <span className="text-[#565f89]">
+                      {selectedCategoryId === null ? items.length : ''}
+                    </span>
+                  </button>
+                  {categories.map((cat) => {
+                    const active = selectedCategoryId === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setSelectedCategoryId(cat.id)}
+                        className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                          active
+                            ? 'border-[#7dcfff] bg-[#161925] text-[#c0caf5]'
+                            : 'border-transparent hover:bg-[#161925] text-[#a9b1d6]'
+                        }`}
+                      >
+                        <span className="truncate flex items-center gap-2">
+                          <span style={{ color: cat.accentColor }}>{cat.icon}</span>
+                          <span className="truncate">{cat.name}</span>
+                        </span>
+                        <span className="text-[0.72rem] text-[#565f89] shrink-0">
+                          {cat.itemCount}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </TuiPanel>
+
+              <TuiPanel title="filters">
+                <div className="space-y-3">
+                  <div>
+                    <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">статус</div>
+                    <div className="flex flex-wrap gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedStatus(null)}
+                        className={`px-2 py-0.5 text-[0.72rem] border cursor-pointer ${
+                          selectedStatus === null
+                            ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
+                            : 'border-[#262b3d] text-[#565f89]'
+                        }`}
+                      >
+                        [all]
+                      </button>
+                      {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          onClick={() => setSelectedStatus(selectedStatus === st ? null : st)}
+                          style={{
+                            borderColor: selectedStatus === st ? STATUS_BADGE[st].color : '#262b3d',
+                            color: selectedStatus === st ? STATUS_BADGE[st].color : '#565f89',
+                          }}
+                          className="px-2 py-0.5 text-[0.72rem] border cursor-pointer"
+                        >
+                          {STATUS_BADGE[st].label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">приватность</div>
+                    <div className="grid grid-cols-3 gap-1">
+                      {(
+                        [
+                          ['all', 'все'],
+                          ['public', 'public'],
+                          ['private', 'private'],
+                        ] as const
+                      ).map(([val, lbl]) => (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => setPrivacyFilter(val)}
+                          className={`py-1 text-[0.72rem] border cursor-pointer ${
+                            privacyFilter === val
+                              ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
+                              : 'border-[#262b3d] text-[#565f89]'
+                          }`}
+                        >
+                          {lbl}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {allTags.length > 0 && (
+                    <div>
+                      <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5 flex justify-between">
+                        <span>теги</span>
+                        {selectedTag && (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTag(null)}
+                            className="text-[#f7768e] cursor-pointer"
+                          >
+                            [сброс]
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {allTags.map((t) => (
+                          <button
+                            key={t}
+                            type="button"
+                            onClick={() => setSelectedTag(selectedTag === t ? null : t)}
+                            className={`px-1.5 py-0.5 text-[0.72rem] border cursor-pointer ${
+                              selectedTag === t
+                                ? 'border-[#7dcfff] bg-[#7dcfff]/15 text-[#7dcfff]'
+                                : 'border-[#262b3d] bg-[#0c0e14] text-[#7982a9] hover:text-[#c0caf5]'
+                            }`}
+                          >
+                            #{t}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </TuiPanel>
+            </aside>
+
+            {/* Middle: Search & Items List */}
+            <div className="lg:col-span-5">
+              <TuiPanel
+                title={
+                  selectedCategoryId
+                    ? `items :: ${categories.find((c) => c.id === selectedCategoryId)?.slug || 'shelf'} (↑↓)`
+                    : 'items :: all (↑↓)'
+                }
+                rightLabel={
+                  <span>
+                    {loadingItems ? '[loading...]' : `[${items.length} items]`}
+                  </span>
+                }
+                active
+              >
+                {/* Search bar */}
+                <div className="flex items-center gap-2 mb-3">
+                  <div className="relative flex-1">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#565f89] text-xs select-none">
+                      /
+                    </span>
+                    <input
+                      ref={searchInputRef}
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="поиск по названию, описанию, тегам, полям..."
+                      className="tui-input pl-6 text-xs"
+                    />
+                  </div>
+                  {(searchQuery || selectedTag || selectedStatus || privacyFilter !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedTag(null);
+                        setSelectedStatus(null);
+                        setPrivacyFilter('all');
+                      }}
+                      className="tui-btn text-[0.72rem] py-1.5"
+                    >
+                      [reset]
+                    </button>
+                  )}
+                </div>
+
+                {items.length === 0 && !loadingItems ? (
+                  <div className="border border-dashed border-[#262b3d] bg-[#0c0e14] py-12 px-4 text-center space-y-3">
+                    <div className="text-xs text-[#565f89]">
+                      Полка пуста. Нажмите <span className="text-[#7dcfff]">n</span> или кнопку ниже, чтобы добавить ссылку, скриншот или заметку.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingItem(null);
+                        setModalOpen(true);
+                      }}
+                      className="tui-btn tui-btn-primary"
+                    >
+                      [+ добавить первый объект]
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5 max-h-[calc(100vh-250px)] overflow-y-auto pr-1">
+                    {items.map((item) => {
+                      const active = item.id === selectedItemId;
+                      const st = STATUS_BADGE[item.status];
+                      const metaSnippet = previewMetadataLine(item);
+                      return (
+                        <div
+                          key={item.id}
+                          data-shelf-item-id={item.id}
+                          onClick={() => setSelectedItemId(item.id)}
+                          className={`border p-2.5 cursor-pointer transition-colors flex gap-2.5 items-start ${
+                            active
+                              ? 'border-[#7dcfff] bg-[#161925]'
+                              : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                          }`}
+                        >
+                          {/* Selection caret */}
+                          <span
+                            className={`text-xs pt-0.5 select-none ${
+                              active ? 'text-[#7dcfff]' : 'text-transparent'
+                            }`}
+                          >
+                            ▸
+                          </span>
+
+                          {/* Optional Cover */}
+                          {item.imageUrl && (
+                            <img
+                              src={item.imageUrl}
+                              alt=""
+                              className="w-12 h-12 object-cover border border-[#262b3d] shrink-0 bg-[#090b10]"
+                            />
+                          )}
+
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0 text-[0.72rem]">
+                                <span style={{ color: item.categoryColor }} className="shrink-0">
+                                  {item.categoryIcon} {item.categorySlug}
+                                </span>
+                                <span
+                                  className="shrink-0"
+                                  style={{ color: item.isPrivate ? '#f7768e' : '#565f89' }}
+                                >
+                                  {item.isPrivate ? '[LOCK]' : '[PUB]'}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                title="Кликните, чтобы переключить статус"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleQuickStatus(item, st.next);
+                                }}
+                                style={{ color: st.color }}
+                                className="text-[0.72rem] hover:underline shrink-0 cursor-pointer"
+                              >
+                                {st.label}
+                              </button>
+                            </div>
+
+                            <div className="text-xs font-semibold text-[#c0caf5] truncate">
+                              {item.title}
+                            </div>
+
+                            {metaSnippet && (
+                              <div className="text-[0.72rem] text-[#7982a9] truncate">
+                                {metaSnippet}
+                              </div>
+                            )}
+
+                            {item.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 pt-0.5">
+                                {item.tags.slice(0, 4).map((t) => (
+                                  <span key={t} className="text-[0.68rem] text-[#565f89]">
+                                    #{t}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </TuiPanel>
+            </div>
+
+            {/* Right: Inspector */}
+            <div className="lg:col-span-4">
+              <ItemDetailPanel
+                item={selectedItem}
+                categories={categories}
+                onStatusChange={handleQuickStatus}
+                onEdit={(it) => {
+                  setEditingItem(it);
+                  setReanalyzeOnOpen(false);
+                  setModalOpen(true);
+                }}
+                onReanalyze={(it) => {
+                  setEditingItem(it);
+                  setReanalyzeOnOpen(true);
+                  setModalOpen(true);
+                }}
+                onDelete={handleDelete}
+                onTagClick={(tag) => setSelectedTag(tag)}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeTab === 'friends' && (
+          <FriendsView
+            onCloned={() => {
+              void loadItems();
+              void loadCategories();
+            }}
+            onCategoryCloned={() => {
+              void loadCategories();
+            }}
+            onOpenCategory={(catId) => {
+              setEditingCategoryId(catId);
+              setActiveTab('categories');
+            }}
+          />
+        )}
+
+        {activeTab === 'categories' && (
+          <CategoriesView
+            categories={categories}
+            initialSelectedId={editingCategoryId}
+            onRefresh={loadCategories}
+          />
+        )}
+      </main>
+
+      {/* Bottom TUI Status Footer */}
+      <footer className="border-t border-[#262b3d] bg-[#11131b] px-3 py-1.5 text-[0.72rem] text-[#565f89] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 flex-wrap">
+          <span><b className="text-[#7982a9]">↑↓/jk</b>:объекты</span>
+          <span><b className="text-[#7982a9]">←→/hl</b>:полки</span>
+          <span><b className="text-[#7982a9]">Space</b>:статус</span>
+          <span><b className="text-[#7982a9]">e/↵</b>:edit</span>
+          <span><b className="text-[#7982a9]">n</b>:add</span>
+          <span><b className="text-[#7982a9]">/</b>:search</span>
+          <span><b className="text-[#7982a9]">1-3</b>:tabs</span>
+          <span><b className="text-[#7982a9]">?</b>:help</span>
+        </div>
+        <div>justashelf // system24 tui</div>
+      </footer>
+
+      {/* Unified Add / Edit Modal */}
+      {modalOpen && (
+        <AddEditModal
+          categories={categories}
+          editItem={editingItem}
+          defaultCategoryId={selectedCategoryId}
+          autoReanalyze={reanalyzeOnOpen}
+          onClose={() => {
+            setModalOpen(false);
+            setEditingItem(null);
+            setReanalyzeOnOpen(false);
+          }}
+          onSaved={(saved) => {
+            setModalOpen(false);
+            setEditingItem(null);
+            setReanalyzeOnOpen(false);
+            setSelectedItemId(saved.id);
+            setActiveTab('shelf');
+            void Promise.all([loadItems(), loadCategories()]);
+          }}
+        />
+      )}
+
+      {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} />}
+
+      {ytAuthOpen && aiStatus && (
+        <YouTubeAuthModal
+          aiStatus={aiStatus}
+          onUpdated={loadMetaStatus}
+          onClose={() => setYtAuthOpen(false)}
+        />
+      )}
+
+      {tgModalOpen && telegramStatus && (
+        <TelegramLinkModal
+          status={telegramStatus}
+          onUpdated={loadMetaStatus}
+          onClose={() => setTgModalOpen(false)}
+        />
+      )}
+
+      {avatarModalOpen && (
+        <AvatarModal
+          user={user}
+          onUpdated={(updated) => setUser(updated)}
+          onClose={() => setAvatarModalOpen(false)}
+        />
+      )}
+    </div>
+  );
+}

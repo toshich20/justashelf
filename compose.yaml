@@ -1,0 +1,109 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: justashelf-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-justashelf}
+      POSTGRES_USER: ${POSTGRES_USER:-justashelf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-justashelf_pass}
+    volumes:
+      - justashelf_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-justashelf} -d ${POSTGRES_DB:-justashelf}"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - justashelf_net
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: justashelf-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-justashelf}
+      POSTGRES_USER: ${POSTGRES_USER:-justashelf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-justashelf_pass}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-2592000000}
+      UPLOAD_DIR: /app/uploads
+      AI_BASE_URL: ${AI_BASE_URL:-http://ollama:11434/v1}
+      AI_API_KEY: ${AI_API_KEY:-ollama}
+      AI_MODEL: ${AI_MODEL:-gemma3:4b}
+      AI_VISION_MODEL: ${AI_VISION_MODEL:-gemma3:4b}
+      AI_TIMEOUT_SECONDS: ${AI_TIMEOUT_SECONDS:-150}
+      AI_WEB_SEARCH_ENABLED: ${AI_WEB_SEARCH_ENABLED:-true}
+      AI_CLOUD_ENABLED: ${AI_CLOUD_ENABLED:-false}
+      AI_CLOUD_BASE_URL: ${AI_CLOUD_BASE_URL:-https://generativelanguage.googleapis.com/v1beta/openai}
+      AI_CLOUD_API_KEY: ${AI_CLOUD_API_KEY:-}
+      AI_CLOUD_MODELS: ${AI_CLOUD_MODELS:-gemini-3.5-flash-lite,gemini-3.1-flash-lite}
+      AI_CLOUD_TIMEOUT_SECONDS: ${AI_CLOUD_TIMEOUT_SECONDS:-35}
+      AI_CLOUD_COOLDOWN_MINUTES: ${AI_CLOUD_COOLDOWN_MINUTES:-20}
+      YOUTUBE_COOKIES_PATH: /app/config/youtube-cookies.txt
+      WHISPER_BASE_URL: ${WHISPER_BASE_URL:-http://172.30.0.10:8000/v1}
+      WHISPER_MODEL: ${WHISPER_MODEL:-Systran/faster-whisper-small}
+      RU_PROXY_HOST: ${RU_PROXY_HOST:-172.30.0.52}
+      RU_PROXY_PORT: ${RU_PROXY_PORT:-8888}
+      RU_PROXY_DOMAINS: ${RU_PROXY_DOMAINS:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://justashelf.tohaserver.com}
+    volumes:
+      - justashelf_uploads:/app/uploads
+      - justashelf_config:/app/config
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 25s
+    networks:
+      justashelf_net: {}
+      ollama_net:
+        ipv4_address: 172.30.0.50
+
+  ru-proxy:
+    build:
+      context: ./ru-proxy
+      dockerfile: Dockerfile
+    container_name: justashelf-ru-proxy
+    restart: unless-stopped
+    networks:
+      ollama_net:
+        ipv4_address: 172.30.0.52
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: justashelf-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${APP_PORT:-3080}:80"
+    networks:
+      justashelf_net: {}
+      ollama_net:
+        ipv4_address: 172.30.0.51
+
+volumes:
+  justashelf_pgdata:
+  justashelf_uploads:
+  justashelf_config:
+
+networks:
+  justashelf_net:
+    driver: bridge
+  ollama_net:
+    name: crafty-controller_game_net
+    external: true
