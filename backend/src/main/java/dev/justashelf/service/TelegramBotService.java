@@ -455,15 +455,15 @@ public class TelegramBotService {
             case "priv" -> {
                 draft.isPrivate = !draft.isPrivate;
                 answerCallback(cbId, draft.isPrivate ? "Режим: Приватный (только вы)" : "Режим: Публичный (видно друзьям)");
-                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft), buildDraftKeyboard(draft));
+                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft, isMediaMsg), buildDraftKeyboard(draft));
             }
             case "catmenu" -> {
                 answerCallback(cbId, "Выберите полку");
-                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft), buildCategoryKeyboard(draft));
+                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft, isMediaMsg), buildCategoryKeyboard(draft));
             }
             case "back" -> {
                 answerCallback(cbId, "");
-                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft), buildDraftKeyboard(draft));
+                updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft, isMediaMsg), buildDraftKeyboard(draft));
             }
             case "setcat" -> {
                 Long newCatId = null;
@@ -474,7 +474,7 @@ public class TelegramBotService {
                 }
                 if (newCatId == null || Objects.equals(newCatId, draft.categoryId)) {
                     answerCallback(cbId, "Эта полка уже выбрана");
-                    updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft), buildDraftKeyboard(draft));
+                    updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft, isMediaMsg), buildDraftKeyboard(draft));
                     break;
                 }
                 draft.categoryId = newCatId;
@@ -521,7 +521,7 @@ public class TelegramBotService {
             draft.metadata = new LinkedHashMap<>(refreshed.metadata());
             draft.tags = new ArrayList<>(refreshed.tags());
             draft.aiNote = refreshed.aiNote();
-            updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft), buildDraftKeyboard(draft));
+            updatePreviewMessage(chatId, messageId, isMediaMsg, formatDraftHtml(draft, isMediaMsg), buildDraftKeyboard(draft));
         } catch (Exception e) {
             updatePreviewMessage(chatId, messageId, isMediaMsg,
                 "❌ Ошибка повторного анализа: " + esc(e.getMessage()), buildDraftKeyboard(draft));
@@ -567,70 +567,125 @@ public class TelegramBotService {
     }
 
     private void sendDraftPreview(long chatId, PendingDraft draft) {
-        String html = formatDraftHtml(draft);
         Map<String, Object> kb = buildDraftKeyboard(draft);
 
-        // If we have a local cover image/GIF AND caption fits Telegram's 1024-char caption limit, send as photo or animation!
-        if (draft.imageUrl != null && draft.imageUrl.startsWith("/uploads/") && html.length() <= 980) {
+        // Always send with cover photo/GIF when available, formatting caption safely under Telegram's 1024-char limit
+        if (draft.imageUrl != null && draft.imageUrl.startsWith("/uploads/")) {
             Path localFile = Path.of(properties.getStorage().getUploadDir())
                 .toAbsolutePath().normalize()
                 .resolve(draft.imageUrl.substring("/uploads/".length()))
                 .normalize();
             if (Files.isRegularFile(localFile)) {
+                String captionHtml = formatDraftHtml(draft, true);
                 boolean isGif = draft.imageUrl.toLowerCase().endsWith(".gif");
                 boolean sent = isGif
-                    ? sendLocalMedia(chatId, localFile, "sendAnimation", "animation", html, kb)
-                    : sendLocalMedia(chatId, localFile, "sendPhoto", "photo", html, kb);
+                    ? sendLocalMedia(chatId, localFile, "sendAnimation", "animation", captionHtml, kb)
+                    : sendLocalMedia(chatId, localFile, "sendPhoto", "photo", captionHtml, kb);
                 if (sent) return;
             }
         }
-        sendMessage(chatId, html, kb);
+        sendMessage(chatId, formatDraftHtml(draft, false), kb);
     }
 
-    private String formatDraftHtml(PendingDraft d) {
+    private String formatDraftHtml(PendingDraft d, boolean forCaption) {
         CategoryResponse cat = categoryService.listForUser(d.userId).stream()
             .filter(c -> Objects.equals(c.id(), d.categoryId))
             .findFirst().orElse(null);
 
+        int maxVisible = forCaption ? 960 : 3700;
+        int reserveForFooter = 110;
         StringBuilder sb = new StringBuilder();
-        sb.append("<b>").append(esc(cat != null ? cat.icon() + " " + cat.name() : "Объект")).append("</b>");
-        sb.append(" · ").append(d.isPrivate ? "🔒 Приватный" : "🌐 Публичный").append("\n\n");
-        sb.append("📌 <b>").append(esc(d.title != null ? d.title : "Без названия")).append("</b>\n");
+        int[] visibleLen = {0};
+
+        String headerText = (cat != null ? cat.icon() + " " + cat.name() : "Объект")
+            + " · " + (d.isPrivate ? "🔒 Приватный" : "🌐 Публичный");
+        appendHtml(sb, visibleLen, "<b>" + esc(cat != null ? cat.icon() + " " + cat.name() : "Объект") + "</b>"
+            + " · " + (d.isPrivate ? "🔒 Приватный" : "🌐 Публичный") + "\n\n", headerText.length() + 2);
+
+        String titleText = truncate(d.title != null ? d.title : "Без названия", 140);
+        appendHtml(sb, visibleLen, "📌 <b>" + esc(titleText) + "</b>\n", titleText.length() + 4);
+
         if (d.summary != null && !d.summary.isBlank()) {
-            sb.append(esc(truncate(d.summary, 280))).append("\n");
+            String sum = truncate(d.summary, forCaption ? 180 : 320);
+            if (visibleLen[0] + sum.length() + 2 <= maxVisible - reserveForFooter) {
+                appendHtml(sb, visibleLen, esc(sum) + "\n", sum.length() + 1);
+            }
         }
 
+        boolean trimmed = false;
         if (d.metadata != null && !d.metadata.isEmpty()) {
-            sb.append("\n");
+            appendHtml(sb, visibleLen, "\n", 1);
             int shown = 0;
             for (var entry : d.metadata.entrySet()) {
                 Object val = entry.getValue();
                 if (val == null || val.toString().isBlank()) continue;
-                String formatted;
+                if (shown >= 5) {
+                    trimmed = true;
+                    break;
+                }
                 if (val instanceof List<?> list) {
                     if (list.isEmpty()) continue;
-                    List<String> items = list.stream().map(Object::toString).limit(5).toList();
-                    formatted = String.join("\n  ", items) + (list.size() > 5 ? "\n  …" : "");
-                    sb.append("<b>").append(esc(entry.getKey())).append(":</b>\n  ").append(esc(formatted)).append("\n");
+                    int listLimit = forCaption ? 3 : 6;
+                    int itemMaxLen = forCaption ? 70 : 140;
+                    List<String> lines = new ArrayList<>();
+                    for (int i = 0; i < Math.min(listLimit, list.size()); i++) {
+                        lines.add("  " + truncate(String.valueOf(list.get(i)), itemMaxLen));
+                    }
+                    if (list.size() > listLimit) {
+                        lines.add("  … (ещё " + (list.size() - listLimit) + ")");
+                        trimmed = true;
+                    }
+                    String blockText = entry.getKey() + ":\n" + String.join("\n", lines) + "\n";
+                    if (visibleLen[0] + blockText.length() > maxVisible - reserveForFooter) {
+                        trimmed = true;
+                        continue;
+                    }
+                    String blockHtml = "<b>" + esc(entry.getKey()) + ":</b>\n" + esc(String.join("\n", lines)) + "\n";
+                    appendHtml(sb, visibleLen, blockHtml, blockText.length());
                 } else {
-                    sb.append("<b>").append(esc(entry.getKey())).append(":</b> ")
-                      .append(esc(truncate(val.toString(), 120))).append("\n");
+                    String valStr = truncate(val.toString(), forCaption ? 85 : 140);
+                    String lineText = entry.getKey() + ": " + valStr + "\n";
+                    if (visibleLen[0] + lineText.length() > maxVisible - reserveForFooter) {
+                        trimmed = true;
+                        continue;
+                    }
+                    String lineHtml = "<b>" + esc(entry.getKey()) + ":</b> " + esc(valStr) + "\n";
+                    appendHtml(sb, visibleLen, lineHtml, lineText.length());
                 }
-                if (++shown >= 5) break;
+                shown++;
             }
         }
 
         if (d.tags != null && !d.tags.isEmpty()) {
-            sb.append("\n");
-            for (String tag : d.tags.stream().limit(6).toList()) {
-                sb.append("#").append(esc(tag.replaceAll("\\s+", "_"))).append(" ");
+            StringBuilder tagLine = new StringBuilder();
+            for (String tag : d.tags.stream().limit(forCaption ? 4 : 6).toList()) {
+                tagLine.append("#").append(tag.replaceAll("\\s+", "_")).append(" ");
             }
-            sb.append("\n");
+            String tagStr = tagLine.toString().trim();
+            if (!tagStr.isBlank() && visibleLen[0] + tagStr.length() + 2 <= maxVisible - 65) {
+                appendHtml(sb, visibleLen, "\n" + esc(tagStr) + "\n", tagStr.length() + 2);
+            }
         }
+
+        if (trimmed && forCaption) {
+            String hint = "… полный текст сохранится на полку";
+            if (visibleLen[0] + hint.length() + 2 <= maxVisible - 45) {
+                appendHtml(sb, visibleLen, "\n<i>" + esc(hint) + "</i>", hint.length() + 1);
+            }
+        }
+
         if (d.aiNote != null && !d.aiNote.isBlank()) {
-            sb.append("\n<i>").append(esc(d.aiNote)).append("</i>");
+            String note = truncate(d.aiNote, forCaption ? 70 : 140);
+            if (visibleLen[0] + note.length() + 2 <= maxVisible) {
+                appendHtml(sb, visibleLen, "\n<i>" + esc(note) + "</i>", note.length() + 1);
+            }
         }
-        return truncate(sb.toString().trim(), 3800);
+        return sb.toString().trim();
+    }
+
+    private static void appendHtml(StringBuilder sb, int[] visibleLen, String html, int visibleChars) {
+        sb.append(html);
+        visibleLen[0] += visibleChars;
     }
 
     private Map<String, Object> buildDraftKeyboard(PendingDraft d) {
@@ -668,7 +723,7 @@ public class TelegramBotService {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("chat_id", chatId);
             payload.put("message_id", messageId);
-            payload.put("caption", truncate(html, 1020));
+            payload.put("caption", html);
             payload.put("parse_mode", "HTML");
             if (kb != null) payload.put("reply_markup", kb);
             apiPost("editMessageCaption", payload, 15);

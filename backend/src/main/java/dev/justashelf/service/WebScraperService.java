@@ -307,6 +307,22 @@ public class WebScraperService {
             log.debug("YouTube oEmbed failed for {}: {}", videoId, e.getMessage());
         }
 
+        // 1b. Prefer crisp HD thumbnail (maxresdefault -> sddefault) without black letterbox bars when available
+        for (String variant : List.of("maxresdefault.jpg", "sddefault.jpg")) {
+            String candidate = "https://i.ytimg.com/vi/" + videoId + "/" + variant;
+            try {
+                HttpRequest headReq = HttpRequest.newBuilder(URI.create(candidate))
+                    .timeout(Duration.ofSeconds(4))
+                    .method("HEAD", HttpRequest.BodyPublishers.noBody())
+                    .build();
+                HttpResponse<Void> headResp = httpClient.send(headReq, HttpResponse.BodyHandlers.discarding());
+                if (headResp.statusCode() >= 200 && headResp.statusCode() < 300) {
+                    thumbnail = candidate;
+                    break;
+                }
+            } catch (Exception ignored) {}
+        }
+
         // 2. YouTube Innertube /next (extracts full description, title, channel even when /player requires login)
         try {
             Map<String, Object> payload = Map.of(
