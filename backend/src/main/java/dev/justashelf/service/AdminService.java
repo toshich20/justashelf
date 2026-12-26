@@ -6,6 +6,7 @@ import dev.justashelf.model.ItemStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -29,6 +30,10 @@ public class AdminService {
     private final AppProperties properties;
     private final MediaTranscriptService mediaTranscriptService;
     private final Path uploadRoot;
+
+    private volatile Instant lastAutoCleanupAt;
+    private volatile long lastAutoCleanupFiles;
+    private volatile long lastAutoCleanupBytes;
 
     public AdminService(
         JdbcTemplate jdbcTemplate,
@@ -91,6 +96,29 @@ public class AdminService {
 
         log.info("Admin orphan cleanup removed {} files ({} bytes)", deleted, freed);
         return new OrphanCleanupResult(deleted, freed);
+    }
+
+    @Scheduled(
+        cron = "${app.storage.orphan-cleanup-cron:0 0 15 * * *}",
+        zone = "${app.storage.orphan-cleanup-zone:Europe/Moscow}"
+    )
+    public void runScheduledOrphanCleanup() {
+        if (!properties.getStorage().isOrphanCleanupEnabled()) {
+            return;
+        }
+        try {
+            OrphanCleanupResult result = cleanupOrphanedUploads();
+            this.lastAutoCleanupAt = Instant.now();
+            this.lastAutoCleanupFiles = result.deletedFiles();
+            this.lastAutoCleanupBytes = result.freedBytes();
+            log.info(
+                "Scheduled orphan cleanup finished: removed {} files ({} bytes)",
+                result.deletedFiles(),
+                result.freedBytes()
+            );
+        } catch (Exception e) {
+            log.error("Scheduled orphan cleanup failed: {}", e.getMessage(), e);
+        }
     }
 
     private SummaryStats loadSummaryStats() {
@@ -473,7 +501,13 @@ public class AdminService {
             diskTotal,
             diskUsable,
             diskUsed,
-            byExtension
+            byExtension,
+            properties.getStorage().isOrphanCleanupEnabled(),
+            properties.getStorage().getOrphanCleanupCron(),
+            properties.getStorage().getOrphanCleanupZone(),
+            lastAutoCleanupAt,
+            lastAutoCleanupFiles,
+            lastAutoCleanupBytes
         );
     }
 

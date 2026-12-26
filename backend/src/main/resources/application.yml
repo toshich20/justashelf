@@ -29,6 +29,9 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:2592000000}
   storage:
     upload-dir: ${UPLOAD_DIR:/app/uploads}
+    orphan-cleanup-enabled: ${ORPHAN_CLEANUP_ENABLED:true}
+    orphan-cleanup-cron: ${ORPHAN_CLEANUP_CRON:0 0 15 * * *}
+    orphan-cleanup-zone: ${ORPHAN_CLEANUP_ZONE:Europe/Moscow}
   ai:
     base-url: ${AI_BASE_URL:http://ollama:11434/v1}
     api-key: ${AI_API_KEY:ollama}

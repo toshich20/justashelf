@@ -214,6 +214,12 @@ export interface AdminStorageStats {
   diskUsableBytes: number;
   diskUsedBytes: number;
   byExtension: AdminExtensionStat[];
+  orphanCleanupEnabled: boolean;
+  orphanCleanupCron: string;
+  orphanCleanupZone: string;
+  lastAutoCleanupAt?: string | null;
+  lastAutoCleanupFiles: number;
+  lastAutoCleanupBytes: number;
 }
 
 export interface AdminUserRow {

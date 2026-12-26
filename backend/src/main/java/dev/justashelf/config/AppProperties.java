@@ -46,9 +46,21 @@ public class AppProperties {
 
     public static class Storage {
         private String uploadDir = "/app/uploads";
+        private boolean orphanCleanupEnabled = true;
+        private String orphanCleanupCron = "0 0 15 * * *";
+        private String orphanCleanupZone = "Europe/Moscow";
 
         public String getUploadDir() { return uploadDir; }
         public void setUploadDir(String uploadDir) { this.uploadDir = uploadDir; }
+
+        public boolean isOrphanCleanupEnabled() { return orphanCleanupEnabled; }
+        public void setOrphanCleanupEnabled(boolean orphanCleanupEnabled) { this.orphanCleanupEnabled = orphanCleanupEnabled; }
+
+        public String getOrphanCleanupCron() { return orphanCleanupCron; }
+        public void setOrphanCleanupCron(String orphanCleanupCron) { this.orphanCleanupCron = orphanCleanupCron; }
+
+        public String getOrphanCleanupZone() { return orphanCleanupZone; }
+        public void setOrphanCleanupZone(String orphanCleanupZone) { this.orphanCleanupZone = orphanCleanupZone; }
     }
 
     public static class Ai {

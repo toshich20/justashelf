@@ -81,7 +81,13 @@ public class AdminDtos {
         long diskTotalBytes,
         long diskUsableBytes,
         long diskUsedBytes,
-        List<ExtensionStat> byExtension
+        List<ExtensionStat> byExtension,
+        boolean orphanCleanupEnabled,
+        String orphanCleanupCron,
+        String orphanCleanupZone,
+        Instant lastAutoCleanupAt,
+        long lastAutoCleanupFiles,
+        long lastAutoCleanupBytes
     ) {}
 
     public record ExtensionStat(

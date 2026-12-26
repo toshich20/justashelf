@@ -593,6 +593,23 @@ export function AdminView() {
                       {formatBytes(storage.cleanableOrphanBytes)})
                     </div>
                   )}
+                  <div className="text-[0.68rem] text-[#565f89]">
+                    Автоочистка:{' '}
+                    {storage.orphanCleanupEnabled ? (
+                      <span className="text-[#73daca]">
+                        вкл ({storage.orphanCleanupCron}, {storage.orphanCleanupZone})
+                      </span>
+                    ) : (
+                      <span>выкл</span>
+                    )}
+                    {storage.lastAutoCleanupAt && (
+                      <span>
+                        {' '}
+                        · посл.: {formatDateTime(storage.lastAutoCleanupAt)} (−{storage.lastAutoCleanupFiles},{' '}
+                        {formatBytes(storage.lastAutoCleanupBytes)})
+                      </span>
+                    )}
+                  </div>
                 </div>
                 {storage.cleanableOrphanCount > 0 && (
                   <button
