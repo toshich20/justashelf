@@ -1,4 +1,6 @@
 import type {
+  AdminOrphanCleanupResult,
+  AdminOverview,
   AiStatus,
   AnalyzeDraft,
   AuthResponse,
@@ -270,5 +272,15 @@ export const api = {
   },
   unlinkTelegram() {
     return request<void>('/api/telegram/link', { method: 'DELETE' });
+  },
+
+  // Admin
+  adminOverview() {
+    return request<AdminOverview>('/api/admin/overview');
+  },
+  adminCleanupOrphans() {
+    return request<AdminOrphanCleanupResult>('/api/admin/storage/cleanup-orphans', {
+      method: 'POST',
+    });
   },
 };

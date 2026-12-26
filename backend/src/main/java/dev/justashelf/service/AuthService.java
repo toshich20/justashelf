@@ -11,6 +11,8 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Objects;
+
 @Service
 public class AuthService {
     private final UserRepository userRepository;
@@ -87,13 +89,21 @@ public class AuthService {
         return toProfile(user);
     }
 
-    public static UserProfile toProfile(User user) {
+    public boolean isAdmin(Long userId) {
+        if (userId == null) return false;
+        return userRepository.findFirstByOrderByIdAsc()
+            .map(u -> Objects.equals(u.getId(), userId))
+            .orElse(false);
+    }
+
+    public UserProfile toProfile(User user) {
         return new UserProfile(
             user.getId(),
             user.getUsername(),
             user.getDisplayName(),
             user.getAvatarUrl(),
-            user.getCreatedAt()
+            user.getCreatedAt(),
+            isAdmin(user.getId())
         );
     }
 }

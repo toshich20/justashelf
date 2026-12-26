@@ -7,6 +7,7 @@ export interface UserProfile {
   displayName: string;
   avatarUrl?: string | null;
   createdAt: string;
+  isAdmin: boolean;
 }
 
 export interface AuthResponse {
@@ -140,4 +141,126 @@ export interface TelegramCodeResponse {
   expiresInSeconds: number;
   alreadyLinked: boolean;
   botUsername: string;
+}
+
+export interface AdminSummaryStats {
+  totalUsers: number;
+  newUsersLast7Days: number;
+  newUsersLast30Days: number;
+  activeUsersLast7Days: number;
+  telegramLinkedUsers: number;
+  totalItems: number;
+  publicItems: number;
+  privateItems: number;
+  itemsWithImages: number;
+  itemsWithSourceUrl: number;
+  newItemsLast24h: number;
+  newItemsLast7Days: number;
+  newItemsLast30Days: number;
+  totalCategories: number;
+  acceptedFriendships: number;
+  pendingFriendships: number;
+}
+
+export interface AdminTopCategoryStat {
+  slug: string;
+  name: string;
+  icon: string;
+  accentColor: string;
+  userCount: number;
+  itemCount: number;
+}
+
+export interface AdminDailyActivityPoint {
+  date: string;
+  itemsCreated: number;
+  usersRegistered: number;
+}
+
+export interface AdminTableStat {
+  tableName: string;
+  rowCount: number;
+  totalBytes: number;
+  tableBytes: number;
+  indexBytes: number;
+  toastBytes: number;
+}
+
+export interface AdminDatabaseStats {
+  databaseName: string;
+  postgresVersion: string;
+  totalSizeBytes: number;
+  activeConnections: number;
+  maxConnections: number;
+  cacheHitRatio: number;
+  tables: AdminTableStat[];
+}
+
+export interface AdminExtensionStat {
+  extension: string;
+  fileCount: number;
+  totalBytes: number;
+}
+
+export interface AdminStorageStats {
+  uploadDir: string;
+  fileCount: number;
+  totalBytes: number;
+  orphanedFileCount: number;
+  orphanedBytes: number;
+  cleanableOrphanCount: number;
+  cleanableOrphanBytes: number;
+  diskTotalBytes: number;
+  diskUsableBytes: number;
+  diskUsedBytes: number;
+  byExtension: AdminExtensionStat[];
+}
+
+export interface AdminUserRow {
+  id: number;
+  username: string;
+  displayName: string;
+  avatarUrl?: string | null;
+  createdAt: string;
+  isAdmin: boolean;
+  totalItems: number;
+  publicItems: number;
+  privateItems: number;
+  categoryCount: number;
+  friendCount: number;
+  telegramLinked: boolean;
+  telegramUsername?: string | null;
+  lastItemAt?: string | null;
+  mediaBytes: number;
+}
+
+export interface AdminSystemStats {
+  jvmUptimeSeconds: number;
+  jvmHeapUsedBytes: number;
+  jvmHeapMaxBytes: number;
+  javaVersion: string;
+  availableProcessors: number;
+  aiModel: string;
+  aiCloudEnabled: boolean;
+  aiCloudModels: string[];
+  ruProxyEnabled: boolean;
+  telegramBotEnabled: boolean;
+  youtubeCookiesConfigured: boolean;
+  serverTime: string;
+}
+
+export interface AdminOverview {
+  summary: AdminSummaryStats;
+  itemsByStatus: Record<string, number>;
+  topCategories: AdminTopCategoryStat[];
+  dailyActivity: AdminDailyActivityPoint[];
+  database: AdminDatabaseStats;
+  storage: AdminStorageStats;
+  users: AdminUserRow[];
+  system: AdminSystemStats;
+}
+
+export interface AdminOrphanCleanupResult {
+  deletedFiles: number;
+  freedBytes: number;
 }

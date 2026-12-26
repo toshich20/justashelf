@@ -29,7 +29,8 @@ public class AuthDtos {
         String username,
         String displayName,
         String avatarUrl,
-        Instant createdAt
+        Instant createdAt,
+        boolean isAdmin
     ) {}
 
     public record AuthResponse(

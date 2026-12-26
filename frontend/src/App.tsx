@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, getToken, setToken } from './api';
 import { AddEditModal } from './components/AddEditModal';
+import { AdminView } from './components/AdminView';
 import { AuthScreen } from './components/AuthScreen';
 import { AvatarModal } from './components/AvatarModal';
 import { CategoriesView } from './components/CategoriesView';
@@ -13,7 +14,7 @@ import { UserAvatar } from './components/UserAvatar';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
 import type { AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
 
-type ActiveTab = 'shelf' | 'friends' | 'categories';
+type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
 
 const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
   INBOX: { label: '[inbox]', color: '#e0af68', next: 'SAVED' },
@@ -179,6 +180,8 @@ export default function App() {
         setActiveTab('friends');
       } else if (e.key === '3') {
         setActiveTab('categories');
+      } else if (e.key === '4' && user?.isAdmin) {
+        setActiveTab('admin');
       } else if (e.key === '/' && activeTab === 'shelf') {
         e.preventDefault();
         searchInputRef.current?.focus();
@@ -243,6 +246,7 @@ export default function App() {
   function handleLogout() {
     setToken(null);
     setUser(null);
+    setActiveTab('shelf');
     setItems([]);
     setCategories([]);
   }
@@ -325,6 +329,19 @@ export default function App() {
             >
               [3] категории
             </button>
+            {user.isAdmin && (
+              <button
+                type="button"
+                onClick={() => setActiveTab('admin')}
+                className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                  activeTab === 'admin'
+                    ? 'border-[#bb9af7] bg-[#bb9af7]/15 text-[#bb9af7]'
+                    : 'border-[#262b3d] text-[#bb9af7]/80 hover:border-[#bb9af7]/60 hover:text-[#bb9af7]'
+                }`}
+              >
+                [4] админ
+              </button>
+            )}
           </nav>
         </div>
 
@@ -765,6 +782,8 @@ export default function App() {
             onRefresh={loadCategories}
           />
         )}
+
+        {activeTab === 'admin' && user.isAdmin && <AdminView />}
       </main>
 
       {/* Bottom TUI Status Footer */}
@@ -776,7 +795,7 @@ export default function App() {
           <span><b className="text-[#7982a9]">e/↵</b>:edit</span>
           <span><b className="text-[#7982a9]">n</b>:add</span>
           <span><b className="text-[#7982a9]">/</b>:search</span>
-          <span><b className="text-[#7982a9]">1-3</b>:tabs</span>
+          <span><b className="text-[#7982a9]">{user.isAdmin ? '1-4' : '1-3'}</b>:tabs</span>
           <span><b className="text-[#7982a9]">?</b>:help</span>
         </div>
         <div>justashelf // system24 tui</div>
@@ -805,7 +824,7 @@ export default function App() {
         />
       )}
 
-      {helpOpen && <HelpModal onClose={() => setHelpOpen(false)} />}
+      {helpOpen && <HelpModal isAdmin={user.isAdmin} onClose={() => setHelpOpen(false)} />}
 
       {ytAuthOpen && aiStatus && (
         <YouTubeAuthModal

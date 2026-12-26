@@ -1,6 +1,7 @@
 import { TuiPanel } from './TuiPanel';
 
 interface HelpModalProps {
+  isAdmin?: boolean;
   onClose: () => void;
 }
 
@@ -18,7 +19,15 @@ const SHORTCUTS = [
   ['?', 'Показать / скрыть эту справку'],
 ];
 
-export function HelpModal({ onClose }: HelpModalProps) {
+export function HelpModal({ isAdmin = false, onClose }: HelpModalProps) {
+  const shortcuts = isAdmin
+    ? SHORTCUTS.map(([k, d]) =>
+        k === '1 / 2 / 3'
+          ? ['1 / 2 / 3 / 4', 'Переключение разделов: Полка / Друзья / Категории / Админ']
+          : [k, d]
+      )
+    : SHORTCUTS;
+
   return (
     <div
       className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4"
@@ -27,7 +36,7 @@ export function HelpModal({ onClose }: HelpModalProps) {
       <div className="w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
         <TuiPanel title="keybindings :: help" rightLabel="[Esc to close]" active>
           <div className="space-y-1.5">
-            {SHORTCUTS.map(([key, desc]) => (
+            {shortcuts.map(([key, desc]) => (
               <div
                 key={key}
                 className="flex items-center justify-between gap-4 border-b border-[#262b3d]/60 py-1.5 text-xs"
