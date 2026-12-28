@@ -1,4 +1,4 @@
-import { RefreshCw } from 'lucide-react';
+import { RefreshCw, X } from 'lucide-react';
 import type { Category, Item, ItemStatus } from '../types';
 import { TuiPanel } from './TuiPanel';
 import { UserAvatar } from './UserAvatar';
@@ -7,6 +7,8 @@ interface ItemDetailPanelProps {
   item: Item | null;
   categories: Category[];
   readOnly?: boolean;
+  active?: boolean;
+  onClose?: () => void;
   onStatusChange?: (item: Item, status: ItemStatus) => void;
   onEdit?: (item: Item) => void;
   onReanalyze?: (item: Item) => void;
@@ -27,6 +29,8 @@ export function ItemDetailPanel({
   item,
   categories,
   readOnly = false,
+  active = false,
+  onClose,
   onStatusChange,
   onEdit,
   onReanalyze,
@@ -66,13 +70,30 @@ export function ItemDetailPanel({
   return (
     <TuiPanel
       title={`inspector :: #${item.id}`}
+      active={active}
       rightLabel={
-        <span style={{ color: item.isPrivate ? '#f7768e' : '#73daca' }}>
-          {item.isPrivate ? '[LOCK:PRIVATE]' : '[PUB:FRIENDS]'}
+        <span className="inline-flex items-center gap-2">
+          <span style={{ color: item.isPrivate ? '#f7768e' : '#73daca' }}>
+            {item.isPrivate ? '[LOCK:PRIVATE]' : '[PUB:FRIENDS]'}
+          </span>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть инспектор"
+              className="inline-flex items-center justify-center p-0.5 border border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#f7768e] hover:text-[#f7768e] active:border-[#f7768e] active:text-[#f7768e] cursor-pointer transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </span>
       }
-      className="h-full"
-      bodyClassName="space-y-4 overflow-y-auto max-h-[calc(100vh-165px)]"
+      className={onClose ? 'max-h-full flex flex-col' : 'h-full'}
+      bodyClassName={
+        onClose
+          ? 'space-y-4 overflow-y-auto max-h-[calc(100dvh-5rem)]'
+          : 'space-y-4 overflow-y-auto max-h-[calc(100vh-165px)]'
+      }
     >
       {/* Cover Image */}
       {item.imageUrl && (

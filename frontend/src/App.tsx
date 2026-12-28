@@ -10,6 +10,7 @@ import { FriendsView } from './components/FriendsView';
 import { HelpModal } from './components/HelpModal';
 import { ItemDetailPanel } from './components/ItemDetailPanel';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileInspectorModal } from './components/MobileInspectorModal';
 import { MobileSlideDrawer } from './components/MobileSlideDrawer';
 import { MobileUserMenu } from './components/MobileUserMenu';
 import { FiltersPanel, ShelvesList, STATUS_BADGE } from './components/ShelfSidebarPanels';
@@ -49,6 +50,7 @@ export default function App() {
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [mobileUserMenuOpen, setMobileUserMenuOpen] = useState(false);
   const [mobileShelfDrawer, setMobileShelfDrawer] = useState<'shelves' | 'filters' | null>(null);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -248,12 +250,14 @@ export default function App() {
   async function handleDelete(item: Item) {
     if (!confirm(`Удалить «${item.title}» с полки?`)) return;
     await api.deleteItem(item.id);
+    setMobileInspectorOpen(false);
     await Promise.all([loadItems(), loadCategories()]);
   }
 
   function handleLogout() {
     setMobileUserMenuOpen(false);
     setMobileShelfDrawer(null);
+    setMobileInspectorOpen(false);
     setToken(null);
     setUser(null);
     setActiveTab('shelf');
@@ -264,6 +268,7 @@ export default function App() {
   function handleMobileSelectTab(tab: ActiveTab) {
     setMobileUserMenuOpen(false);
     setMobileShelfDrawer(null);
+    setMobileInspectorOpen(false);
     if (tab === 'friends') {
       void loadMetaStatus();
     }
@@ -636,7 +641,7 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="space-y-1.5 max-h-[calc(100vh-250px)] overflow-y-auto pr-1">
+                  <div className="space-y-1.5 lg:max-h-[calc(100vh-250px)] lg:overflow-y-auto lg:pr-1">
                     {items.map((item) => {
                       const active = item.id === selectedItemId;
                       const st = STATUS_BADGE[item.status];
@@ -645,7 +650,12 @@ export default function App() {
                         <div
                           key={item.id}
                           data-shelf-item-id={item.id}
-                          onClick={() => setSelectedItemId(item.id)}
+                          onClick={() => {
+                            setSelectedItemId(item.id);
+                            if (window.matchMedia('(max-width: 1023px)').matches) {
+                              setMobileInspectorOpen(true);
+                            }
+                          }}
                           className={`border p-2.5 cursor-pointer transition-colors flex gap-2.5 items-start ${
                             active
                               ? 'border-[#7dcfff] bg-[#161925]'
@@ -725,8 +735,8 @@ export default function App() {
               </TuiPanel>
             </div>
 
-            {/* Right: Inspector */}
-            <div className="lg:col-span-4">
+            {/* Right: Desktop Inspector */}
+            <div className="hidden lg:block lg:col-span-4">
               <ItemDetailPanel
                 item={selectedItem}
                 categories={categories}
@@ -746,6 +756,31 @@ export default function App() {
               />
             </div>
             </div>
+
+            {/* Mobile Inspector Overlay */}
+            <MobileInspectorModal
+              open={mobileInspectorOpen}
+              item={selectedItem}
+              categories={categories}
+              disableEscape={modalOpen}
+              onClose={() => setMobileInspectorOpen(false)}
+              onStatusChange={handleQuickStatus}
+              onEdit={(it) => {
+                setEditingItem(it);
+                setReanalyzeOnOpen(false);
+                setModalOpen(true);
+              }}
+              onReanalyze={(it) => {
+                setEditingItem(it);
+                setReanalyzeOnOpen(true);
+                setModalOpen(true);
+              }}
+              onDelete={handleDelete}
+              onTagClick={(tag) => {
+                setSelectedTag(tag);
+                setMobileInspectorOpen(false);
+              }}
+            />
 
             {/* Mobile Slide-out Drawers */}
             <MobileSlideDrawer

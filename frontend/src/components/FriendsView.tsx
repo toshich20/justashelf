@@ -3,6 +3,7 @@ import { Copy } from 'lucide-react';
 import { api } from '../api';
 import type { Category, FriendEntry, FriendsOverview, Item, UserSearchResult } from '../types';
 import { ItemDetailPanel } from './ItemDetailPanel';
+import { MobileInspectorModal } from './MobileInspectorModal';
 import { TuiPanel } from './TuiPanel';
 import { UserAvatar } from './UserAvatar';
 
@@ -24,6 +25,8 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
   const [friendCategories, setFriendCategories] = useState<Category[]>([]);
   const [friendItems, setFriendItems] = useState<Item[]>([]);
   const [selectedItem, setSelectedItem] = useState<Item | null>(null);
+  const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
+  const [modalCloneNotice, setModalCloneNotice] = useState('');
   const [catFilter, setCatFilter] = useState<number | null>(null);
   const [itemSearch, setItemSearch] = useState('');
   const [notice, setNotice] = useState('');
@@ -41,6 +44,8 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
         setFriendCategories([]);
         setFriendItems([]);
         setSelectedItem(null);
+        setMobileInspectorOpen(false);
+        setModalCloneNotice('');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка загрузки друзей');
@@ -202,7 +207,9 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
     setLastClonedCategoryId(null);
     try {
       const cloned = await api.cloneFriendItem(selectedFriend.userId, item.id);
-      setNotice(`«${cloned.title}» сохранено на вашу полку`);
+      const msg = `«${cloned.title}» сохранено на вашу полку`;
+      setNotice(msg);
+      setModalCloneNotice(msg);
       onCloned(cloned);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Не удалось скопировать');
@@ -359,6 +366,8 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                       setSelectedFriend(f);
                       setCatFilter(null);
                       setItemSearch('');
+                      setMobileInspectorOpen(false);
+                      setModalCloneNotice('');
                     }}
                     className={`border p-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                       isSelected
@@ -525,14 +534,20 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                   На публичной полке пока пусто.
                 </div>
               ) : (
-                <div className="space-y-1.5 max-h-[calc(100vh-265px)] overflow-y-auto pr-1">
+                <div className="space-y-1.5 lg:max-h-[calc(100vh-265px)] lg:overflow-y-auto lg:pr-1">
                   {friendItems.map((item) => {
                     const active = selectedItem?.id === item.id;
                     return (
                       <div
                         key={item.id}
                         data-friend-item-id={item.id}
-                        onClick={() => setSelectedItem(item)}
+                        onClick={() => {
+                          setSelectedItem(item);
+                          setModalCloneNotice('');
+                          if (window.matchMedia('(max-width: 1023px)').matches) {
+                            setMobileInspectorOpen(true);
+                          }
+                        }}
                         className={`border p-2.5 cursor-pointer flex gap-2.5 items-start transition-colors ${
                           active
                             ? 'border-[#7dcfff] bg-[#161925]'
@@ -571,8 +586,8 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
         </TuiPanel>
       </div>
 
-      {/* Right: Inspector */}
-      <div className="lg:col-span-3">
+      {/* Right: Desktop Inspector */}
+      <div className="hidden lg:block lg:col-span-3">
         <ItemDetailPanel
           item={selectedItem}
           categories={friendCategories}
@@ -581,6 +596,21 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           cloning={cloning}
         />
       </div>
+
+      {/* Mobile Inspector Overlay */}
+      <MobileInspectorModal
+        open={mobileInspectorOpen}
+        item={selectedItem}
+        categories={friendCategories}
+        readOnly
+        cloning={cloning}
+        notice={modalCloneNotice}
+        onClose={() => {
+          setMobileInspectorOpen(false);
+          setModalCloneNotice('');
+        }}
+        onClone={handleClone}
+      />
     </div>
   );
 }
