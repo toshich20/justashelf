@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Layers, SlidersHorizontal } from 'lucide-react';
 import { api, getToken, setToken } from './api';
 import { AddEditModal } from './components/AddEditModal';
 import { AdminView } from './components/AdminView';
@@ -9,19 +10,14 @@ import { FriendsView } from './components/FriendsView';
 import { HelpModal } from './components/HelpModal';
 import { ItemDetailPanel } from './components/ItemDetailPanel';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileSlideDrawer } from './components/MobileSlideDrawer';
 import { MobileUserMenu } from './components/MobileUserMenu';
+import { FiltersPanel, ShelvesList, STATUS_BADGE } from './components/ShelfSidebarPanels';
 import { TelegramLinkModal } from './components/TelegramLinkModal';
 import { TuiPanel } from './components/TuiPanel';
 import { UserAvatar } from './components/UserAvatar';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
 import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
-
-const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
-  INBOX: { label: '[inbox]', color: '#e0af68', next: 'SAVED' },
-  SAVED: { label: '[saved]', color: '#7dcfff', next: 'DONE' },
-  DONE: { label: '[done]', color: '#9ece6a', next: 'SAVED' },
-  ARCHIVED: { label: '[archived]', color: '#565f89', next: 'SAVED' },
-};
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -52,6 +48,7 @@ export default function App() {
   const [tgModalOpen, setTgModalOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
   const [mobileUserMenuOpen, setMobileUserMenuOpen] = useState(false);
+  const [mobileShelfDrawer, setMobileShelfDrawer] = useState<'shelves' | 'filters' | null>(null);
   const [loadingItems, setLoadingItems] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -130,6 +127,14 @@ export default function App() {
     [items, selectedItemId]
   );
 
+  const selectedCategory = useMemo(
+    () => categories.find((c) => c.id === selectedCategoryId) || null,
+    [categories, selectedCategoryId]
+  );
+
+  const activeFilterCount =
+    (selectedStatus ? 1 : 0) + (privacyFilter !== 'all' ? 1 : 0) + (selectedTag ? 1 : 0);
+
   // Collect popular tags across visible items
   const allTags = useMemo(() => {
     const counts = new Map<string, number>();
@@ -161,6 +166,7 @@ export default function App() {
         if (tgModalOpen) setTgModalOpen(false);
         else if (ytAuthOpen) setYtAuthOpen(false);
         else if (helpOpen) setHelpOpen(false);
+        else if (mobileShelfDrawer !== null) setMobileShelfDrawer(null);
         else if (mobileUserMenuOpen) setMobileUserMenuOpen(false);
         else if (isTyping) target?.blur();
         return;
@@ -221,7 +227,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, mobileUserMenuOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
+  }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, mobileShelfDrawer, mobileUserMenuOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
 
   // Smoothly keep the arrow-selected shelf item visible inside the scroll container
   useEffect(() => {
@@ -247,6 +253,7 @@ export default function App() {
 
   function handleLogout() {
     setMobileUserMenuOpen(false);
+    setMobileShelfDrawer(null);
     setToken(null);
     setUser(null);
     setActiveTab('shelf');
@@ -256,6 +263,7 @@ export default function App() {
 
   function handleMobileSelectTab(tab: ActiveTab) {
     setMobileUserMenuOpen(false);
+    setMobileShelfDrawer(null);
     if (tab === 'friends') {
       void loadMetaStatus();
     }
@@ -479,145 +487,91 @@ export default function App() {
       {/* Main Content Workspace */}
       <main className="flex-1 px-3 pt-3 sm:px-4 sm:pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-4 max-w-[1920px] w-full mx-auto">
         {activeTab === 'shelf' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            {/* Left Sidebar: Shelves, Status, Privacy, Tags */}
-            <aside className="lg:col-span-3 space-y-4">
-              <TuiPanel title="shelves (←→)" rightLabel={`[${categories.length}]`}>
-                <div className="space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCategoryId(null)}
-                    className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between cursor-pointer transition-colors ${
-                      selectedCategoryId === null
-                        ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                        : 'border-transparent hover:bg-[#161925] text-[#c0caf5]'
-                    }`}
-                  >
-                    <span>* все полки</span>
-                    <span className="text-[#565f89]">
-                      {selectedCategoryId === null ? items.length : ''}
-                    </span>
-                  </button>
-                  {categories.map((cat) => {
-                    const active = selectedCategoryId === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setSelectedCategoryId(cat.id)}
-                        className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
-                          active
-                            ? 'border-[#7dcfff] bg-[#161925] text-[#c0caf5]'
-                            : 'border-transparent hover:bg-[#161925] text-[#a9b1d6]'
-                        }`}
-                      >
-                        <span className="truncate flex items-center gap-2">
-                          <span style={{ color: cat.accentColor }}>{cat.icon}</span>
-                          <span className="truncate">{cat.name}</span>
-                        </span>
-                        <span className="text-[0.72rem] text-[#565f89] shrink-0">
-                          {cat.itemCount}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </TuiPanel>
-
-              <TuiPanel title="filters">
-                <div className="space-y-3">
-                  <div>
-                    <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">статус</div>
-                    <div className="flex flex-wrap gap-1">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedStatus(null)}
-                        className={`px-2 py-0.5 text-[0.72rem] border cursor-pointer ${
-                          selectedStatus === null
-                            ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
-                            : 'border-[#262b3d] text-[#565f89]'
-                        }`}
-                      >
-                        [all]
-                      </button>
-                      {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => (
-                        <button
-                          key={st}
-                          type="button"
-                          onClick={() => setSelectedStatus(selectedStatus === st ? null : st)}
-                          style={{
-                            borderColor: selectedStatus === st ? STATUS_BADGE[st].color : '#262b3d',
-                            color: selectedStatus === st ? STATUS_BADGE[st].color : '#565f89',
-                          }}
-                          className="px-2 py-0.5 text-[0.72rem] border cursor-pointer"
-                        >
-                          {STATUS_BADGE[st].label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">приватность</div>
-                    <div className="grid grid-cols-3 gap-1">
-                      {(
-                        [
-                          ['all', 'все'],
-                          ['public', 'public'],
-                          ['private', 'private'],
-                        ] as const
-                      ).map(([val, lbl]) => (
-                        <button
-                          key={val}
-                          type="button"
-                          onClick={() => setPrivacyFilter(val)}
-                          className={`py-1 text-[0.72rem] border cursor-pointer ${
-                            privacyFilter === val
-                              ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
-                              : 'border-[#262b3d] text-[#565f89]'
-                          }`}
-                        >
-                          {lbl}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {allTags.length > 0 && (
-                    <div>
-                      <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5 flex justify-between">
-                        <span>теги</span>
-                        {selectedTag && (
-                          <button
-                            type="button"
-                            onClick={() => setSelectedTag(null)}
-                            className="text-[#f7768e] cursor-pointer"
-                          >
-                            [сброс]
-                          </button>
-                        )}
-                      </div>
-                      <div className="flex flex-wrap gap-1">
-                        {allTags.map((t) => (
-                          <button
-                            key={t}
-                            type="button"
-                            onClick={() => setSelectedTag(selectedTag === t ? null : t)}
-                            className={`px-1.5 py-0.5 text-[0.72rem] border cursor-pointer ${
-                              selectedTag === t
-                                ? 'border-[#7dcfff] bg-[#7dcfff]/15 text-[#7dcfff]'
-                                : 'border-[#262b3d] bg-[#0c0e14] text-[#7982a9] hover:text-[#c0caf5]'
-                            }`}
-                          >
-                            #{t}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+          <>
+            {/* Mobile / Tablet Slide-out Triggers for Shelves & Filters */}
+            <div className="lg:hidden grid grid-cols-2 gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileUserMenuOpen(false);
+                  setMobileShelfDrawer('shelves');
+                }}
+                aria-expanded={mobileShelfDrawer === 'shelves'}
+                className={`px-2.5 py-2 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  selectedCategory || mobileShelfDrawer === 'shelves'
+                    ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                    : 'border-[#262b3d] bg-[#11131b] text-[#c0caf5] active:border-[#7dcfff]'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 min-w-0">
+                  {selectedCategory ? (
+                    <>
+                      <span style={{ color: selectedCategory.accentColor }} className="shrink-0">
+                        {selectedCategory.icon}
+                      </span>
+                      <span className="truncate">{selectedCategory.name}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Layers className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                      <span className="truncate">shelves</span>
+                    </>
                   )}
-                </div>
-              </TuiPanel>
-            </aside>
+                </span>
+                <span className="text-[0.7rem] text-[#565f89] shrink-0">[{categories.length}]</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileUserMenuOpen(false);
+                  setMobileShelfDrawer('filters');
+                }}
+                aria-expanded={mobileShelfDrawer === 'filters'}
+                className={`px-2.5 py-2 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                  activeFilterCount > 0 || mobileShelfDrawer === 'filters'
+                    ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                    : 'border-[#262b3d] bg-[#11131b] text-[#c0caf5] active:border-[#7dcfff]'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                  <span className="truncate">filters</span>
+                </span>
+                <span
+                  className={`text-[0.7rem] shrink-0 ${
+                    activeFilterCount > 0 ? 'text-[#7dcfff] font-bold' : 'text-[#565f89]'
+                  }`}
+                >
+                  {activeFilterCount > 0 ? `[${activeFilterCount}]` : '[all]'}
+                </span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              {/* Desktop Left Sidebar: Shelves, Status, Privacy, Tags */}
+              <aside className="hidden lg:block lg:col-span-3 space-y-4">
+                <TuiPanel title="shelves (←→)" rightLabel={`[${categories.length}]`}>
+                  <ShelvesList
+                    categories={categories}
+                    selectedCategoryId={selectedCategoryId}
+                    allItemsCount={items.length}
+                    onSelectCategory={setSelectedCategoryId}
+                  />
+                </TuiPanel>
+
+                <TuiPanel title="filters">
+                  <FiltersPanel
+                    selectedStatus={selectedStatus}
+                    privacyFilter={privacyFilter}
+                    selectedTag={selectedTag}
+                    allTags={allTags}
+                    onSelectStatus={setSelectedStatus}
+                    onSelectPrivacy={setPrivacyFilter}
+                    onSelectTag={setSelectedTag}
+                  />
+                </TuiPanel>
+              </aside>
 
             {/* Middle: Search & Items List */}
             <div className="lg:col-span-5">
@@ -791,7 +745,69 @@ export default function App() {
                 onTagClick={(tag) => setSelectedTag(tag)}
               />
             </div>
-          </div>
+            </div>
+
+            {/* Mobile Slide-out Drawers */}
+            <MobileSlideDrawer
+              open={mobileShelfDrawer === 'shelves'}
+              side="left"
+              title="shelves"
+              rightLabel={`[${categories.length}]`}
+              onClose={() => setMobileShelfDrawer(null)}
+            >
+              <ShelvesList
+                categories={categories}
+                selectedCategoryId={selectedCategoryId}
+                allItemsCount={items.length}
+                onSelectCategory={(categoryId) => {
+                  setSelectedCategoryId(categoryId);
+                  setMobileShelfDrawer(null);
+                }}
+              />
+            </MobileSlideDrawer>
+
+            <MobileSlideDrawer
+              open={mobileShelfDrawer === 'filters'}
+              side="right"
+              title="filters"
+              rightLabel={activeFilterCount > 0 ? `[${activeFilterCount}]` : undefined}
+              onClose={() => setMobileShelfDrawer(null)}
+              footer={
+                <div className="flex items-center gap-2">
+                  {activeFilterCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedStatus(null);
+                        setPrivacyFilter('all');
+                        setSelectedTag(null);
+                      }}
+                      className="tui-btn tui-btn-danger py-1.5 text-xs"
+                    >
+                      [сброс]
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMobileShelfDrawer(null)}
+                    className="flex-1 tui-btn tui-btn-primary py-1.5 text-xs justify-center"
+                  >
+                    {loadingItems ? '[загрузка...]' : `[показать (${items.length})]`}
+                  </button>
+                </div>
+              }
+            >
+              <FiltersPanel
+                selectedStatus={selectedStatus}
+                privacyFilter={privacyFilter}
+                selectedTag={selectedTag}
+                allTags={allTags}
+                onSelectStatus={setSelectedStatus}
+                onSelectPrivacy={setPrivacyFilter}
+                onSelectTag={setSelectedTag}
+              />
+            </MobileSlideDrawer>
+          </>
         )}
 
         {activeTab === 'friends' && (
