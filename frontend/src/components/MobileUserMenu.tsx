@@ -1,15 +1,18 @@
-import { ChevronDown, LogOut } from 'lucide-react';
-import type { AiStatus, TelegramStatus, UserProfile } from '../types';
+import { ChevronDown, LayoutGrid, LogOut } from 'lucide-react';
+import type { ActiveTab, AiStatus, TelegramStatus, UserProfile } from '../types';
 import { UserAvatar } from './UserAvatar';
 
 interface MobileUserMenuProps {
   user: UserProfile;
   open: boolean;
+  activeTab: ActiveTab;
+  categoriesCount: number;
   aiStatus: AiStatus | null;
   telegramStatus: TelegramStatus | null;
   onToggle: () => void;
   onClose: () => void;
   onOpenAvatar: () => void;
+  onOpenCategories: () => void;
   onOpenYtAuth: () => void;
   onOpenTelegram: () => void;
   onOpenHelp: () => void;
@@ -19,11 +22,14 @@ interface MobileUserMenuProps {
 export function MobileUserMenu({
   user,
   open,
+  activeTab,
+  categoriesCount,
   aiStatus,
   telegramStatus,
   onToggle,
   onClose,
   onOpenAvatar,
+  onOpenCategories,
   onOpenYtAuth,
   onOpenTelegram,
   onOpenHelp,
@@ -46,7 +52,7 @@ export function MobileUserMenu({
         aria-haspopup="menu"
         aria-label="Меню пользователя"
         className={`relative z-50 flex items-center gap-1.5 px-1.5 py-1 border cursor-pointer transition-colors ${
-          open
+          open || activeTab === 'categories'
             ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
             : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] active:border-[#7dcfff]'
         }`}
@@ -58,7 +64,7 @@ export function MobileUserMenu({
           size="sm"
           className={open ? 'border-[#7dcfff]' : ''}
         />
-        <span className="hidden min-[430px]:inline text-xs text-[#73daca] max-w-[5.5rem] truncate">
+        <span className="hidden min-[480px]:inline text-xs text-[#73daca] max-w-[5.5rem] truncate">
           @{user.username}
         </span>
         <ChevronDown
@@ -71,7 +77,7 @@ export function MobileUserMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-1.5rem)] border border-[#7dcfff] bg-[#11131b] shadow-2xl"
+          className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto border border-[#7dcfff] bg-[#11131b] shadow-2xl"
         >
           {/* Profile header (opens avatar editor) */}
           <button
@@ -98,8 +104,28 @@ export function MobileUserMenu({
             </div>
           </button>
 
-          {/* Status & Integration badges: AI, YT, Telegram, ? */}
+          {/* Navigation, Status & Integration items */}
           <div className="p-2.5 space-y-2">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenCategories();
+              }}
+              aria-current={activeTab === 'categories' ? 'page' : undefined}
+              className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors flex items-center justify-between gap-2 ${
+                activeTab === 'categories'
+                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+                  : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] active:border-[#7dcfff] active:text-[#7dcfff]'
+              }`}
+            >
+              <span className="inline-flex items-center gap-2">
+                <LayoutGrid className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                <span>Категории</span>
+              </span>
+              <span className="text-[0.68rem] text-[#565f89]">[{categoriesCount}]</span>
+            </button>
+
             {aiStatus && (
               <div
                 title={`${aiStatus.baseUrl} — ${aiStatus.message}`}

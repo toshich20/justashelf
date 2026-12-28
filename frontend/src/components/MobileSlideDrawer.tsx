@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { useBackButtonClose } from '../utils/backNavigation';
 
 interface MobileSlideDrawerProps {
   open: boolean;
@@ -21,6 +22,8 @@ export function MobileSlideDrawer({
   footer,
   children,
 }: MobileSlideDrawerProps) {
+  useBackButtonClose(open, onClose);
+
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;

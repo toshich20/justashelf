@@ -512,7 +512,7 @@ export function AddEditModal({
                 >
                   [заполнить вручную →]
                 </button>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button type="button" onClick={onClose} className="tui-btn">
                     [отмена]
                   </button>
@@ -592,7 +592,7 @@ export function AddEditModal({
                   <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
                     статус
                   </label>
-                  <div className="grid grid-cols-4 gap-1">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
                     {STATUSES.map((s) => (
                       <button
                         key={s.value}

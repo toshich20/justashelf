@@ -32,9 +32,9 @@ html {
   color: var(--text-main);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   html {
-    font-size: 17px;
+    font-size: 21.25px;
   }
 }
 

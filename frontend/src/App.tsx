@@ -19,6 +19,7 @@ import { TuiPanel } from './components/TuiPanel';
 import { UserAvatar } from './components/UserAvatar';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
 import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
+import { useBackButtonClose } from './utils/backNavigation';
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -231,12 +232,23 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, mobileShelfDrawer, mobileUserMenuOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
 
-  // Smoothly keep the arrow-selected shelf item visible inside the scroll container
+  // Smoothly keep the arrow-selected shelf item visible inside the scroll container (desktop only)
   useEffect(() => {
     if (activeTab !== 'shelf' || !selectedItemId) return;
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
     const el = document.querySelector(`[data-shelf-item-id="${selectedItemId}"]`);
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [activeTab, selectedItemId]);
+
+  useBackButtonClose(mobileUserMenuOpen, () => setMobileUserMenuOpen(false));
+  useBackButtonClose(
+    modalOpen && typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
+    () => {
+      setModalOpen(false);
+      setEditingItem(null);
+      setReanalyzeOnOpen(false);
+    }
+  );
 
   async function handleQuickStatus(item: Item, nextStatus: ItemStatus) {
     try {
@@ -306,7 +318,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#0c0e14] text-[#c0caf5] flex flex-col">
       {/* Top TUI Command Bar */}
-      <header className="border-b border-[#262b3d] bg-[#11131b] px-3 py-2 flex items-center justify-between gap-2 md:flex-wrap sticky top-0 z-40">
+      <header className="border-b border-[#262b3d] bg-[#11131b] px-2 md:px-3 py-2 flex items-center justify-between gap-1.5 md:gap-2 md:flex-wrap sticky top-0 z-40">
         <div className="flex items-center gap-3 md:flex-wrap min-w-0">
           <button
             type="button"
@@ -314,7 +326,7 @@ export default function App() {
               setMobileUserMenuOpen(false);
               setActiveTab('shelf');
             }}
-            className="text-xs font-bold tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer shrink-0"
+            className="text-xs font-bold tracking-normal md:tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-1.5 md:px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer shrink-0"
           >
             JUSTASHELF
           </button>
@@ -375,7 +387,7 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 md:flex-wrap shrink-0">
+        <div className="flex items-center gap-1.5 md:gap-2 md:flex-wrap shrink-0">
           {(aiStatus || telegramStatus) && (
             <div className="hidden md:flex items-center gap-1.5">
               {aiStatus && (
@@ -433,9 +445,9 @@ export default function App() {
               setReanalyzeOnOpen(false);
               setModalOpen(true);
             }}
-            className="tui-btn tui-btn-primary py-1 px-2 md:px-3 font-semibold shrink-0"
+            className="tui-btn tui-btn-primary py-1 px-1.5 md:px-3 font-semibold shrink-0"
           >
-            <span className="md:hidden">[+ добавить]</span>
+            <span className="md:hidden">+ добавить</span>
             <span className="hidden md:inline">[+ добавить (n)]</span>
           </button>
 
@@ -476,11 +488,14 @@ export default function App() {
           <MobileUserMenu
             user={user}
             open={mobileUserMenuOpen}
+            activeTab={activeTab}
+            categoriesCount={categories.length}
             aiStatus={aiStatus}
             telegramStatus={telegramStatus}
             onToggle={() => setMobileUserMenuOpen((v) => !v)}
             onClose={() => setMobileUserMenuOpen(false)}
             onOpenAvatar={() => setAvatarModalOpen(true)}
+            onOpenCategories={() => handleMobileSelectTab('categories')}
             onOpenYtAuth={() => setYtAuthOpen(true)}
             onOpenTelegram={() => setTgModalOpen(true)}
             onOpenHelp={() => setHelpOpen(true)}
@@ -490,7 +505,7 @@ export default function App() {
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 px-3 pt-3 sm:px-4 sm:pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-4 max-w-[1920px] w-full mx-auto">
+      <main className="flex-1 px-3 pt-3 sm:px-4 sm:pt-4 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-4 max-w-[1920px] w-full mx-auto">
         {activeTab === 'shelf' && (
           <>
             {/* Mobile / Tablet Slide-out Triggers for Shelves & Filters */}
@@ -658,32 +673,46 @@ export default function App() {
                           }}
                           className={`border p-2.5 cursor-pointer transition-colors flex gap-2.5 items-start ${
                             active
-                              ? 'border-[#7dcfff] bg-[#161925]'
-                              : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                              ? 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:border-[#7dcfff] lg:bg-[#161925]'
+                              : 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:hover:border-[#565f89]'
                           }`}
                         >
-                          {/* Selection caret */}
+                          {/* Selection caret (desktop keyboard navigation only) */}
                           <span
-                            className={`text-xs pt-0.5 select-none ${
+                            className={`hidden lg:inline text-xs pt-0.5 select-none ${
                               active ? 'text-[#7dcfff]' : 'text-transparent'
                             }`}
                           >
                             ▸
                           </span>
 
-                          {/* Optional Cover */}
+                          {/* Optional Cover + Status underneath */}
                           {item.imageUrl && (
-                            <img
-                              src={item.imageUrl}
-                              alt=""
-                              className="w-12 h-12 object-cover border border-[#262b3d] shrink-0 bg-[#090b10]"
-                            />
+                            <div className="flex flex-col items-center gap-1 shrink-0">
+                              <img
+                                src={item.imageUrl}
+                                alt=""
+                                className="w-12 h-12 object-cover border border-[#262b3d] bg-[#090b10]"
+                              />
+                              <button
+                                type="button"
+                                title="Кликните, чтобы переключить статус"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  void handleQuickStatus(item, st.next);
+                                }}
+                                style={{ color: st.color }}
+                                className="text-[0.66rem] leading-tight hover:underline cursor-pointer"
+                              >
+                                {st.label}
+                              </button>
+                            </div>
                           )}
 
                           <div className="flex-1 min-w-0 space-y-1">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 min-w-0 text-[0.72rem]">
-                                <span style={{ color: item.categoryColor }} className="shrink-0">
+                                <span style={{ color: item.categoryColor }} className="truncate">
                                   {item.categoryIcon} {item.categorySlug}
                                 </span>
                                 <span
@@ -693,18 +722,20 @@ export default function App() {
                                   {item.isPrivate ? '[LOCK]' : '[PUB]'}
                                 </span>
                               </div>
-                              <button
-                                type="button"
-                                title="Кликните, чтобы переключить статус"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  void handleQuickStatus(item, st.next);
-                                }}
-                                style={{ color: st.color }}
-                                className="text-[0.72rem] hover:underline shrink-0 cursor-pointer"
-                              >
-                                {st.label}
-                              </button>
+                              {!item.imageUrl && (
+                                <button
+                                  type="button"
+                                  title="Кликните, чтобы переключить статус"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    void handleQuickStatus(item, st.next);
+                                  }}
+                                  style={{ color: st.color }}
+                                  className="text-[0.72rem] hover:underline shrink-0 cursor-pointer"
+                                >
+                                  {st.label}
+                                </button>
+                              )}
                             </div>
 
                             <div className="text-xs font-semibold text-[#c0caf5] truncate">

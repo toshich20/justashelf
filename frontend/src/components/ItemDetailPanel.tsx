@@ -74,7 +74,10 @@ export function ItemDetailPanel({
       rightLabel={
         <span className="inline-flex items-center gap-2">
           <span style={{ color: item.isPrivate ? '#f7768e' : '#73daca' }}>
-            {item.isPrivate ? '[LOCK:PRIVATE]' : '[PUB:FRIENDS]'}
+            <span className="sm:hidden">{item.isPrivate ? '[LOCK]' : '[PUB]'}</span>
+            <span className="hidden sm:inline">
+              {item.isPrivate ? '[LOCK:PRIVATE]' : '[PUB:FRIENDS]'}
+            </span>
           </span>
           {onClose && (
             <button
@@ -236,7 +239,7 @@ export function ItemDetailPanel({
       {/* Status Switcher + Actions */}
       <div className="pt-3 border-t border-[#262b3d] space-y-2.5">
         {!readOnly && onStatusChange && (
-          <div className="grid grid-cols-4 gap-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
             {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => {
               const info = STATUS_STYLE[st];
               const active = item.status === st;

@@ -100,6 +100,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
 
   useEffect(() => {
     if (!selectedItem) return;
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
     const el = document.querySelector(`[data-friend-item-id="${selectedItem.id}"]`);
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [selectedItem]);
@@ -550,8 +551,8 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                         }}
                         className={`border p-2.5 cursor-pointer flex gap-2.5 items-start transition-colors ${
                           active
-                            ? 'border-[#7dcfff] bg-[#161925]'
-                            : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                            ? 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:border-[#7dcfff] lg:bg-[#161925]'
+                            : 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:hover:border-[#565f89]'
                         }`}
                       >
                         {item.imageUrl && (

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Category, Item, ItemStatus } from '../types';
+import { useBackButtonClose } from '../utils/backNavigation';
 import { ItemDetailPanel } from './ItemDetailPanel';
 
 interface MobileInspectorModalProps {
@@ -37,6 +38,8 @@ export function MobileInspectorModal({
 }: MobileInspectorModalProps) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+
+  useBackButtonClose(open && Boolean(item), () => onCloseRef.current());
 
   // Lock body scroll only while modal is open on mobile/tablet (< lg) and auto-close on resize to desktop
   useEffect(() => {
