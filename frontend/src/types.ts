@@ -1,3 +1,4 @@
+export type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
 export type ItemStatus = 'INBOX' | 'SAVED' | 'DONE' | 'ARCHIVED';
 export type FieldType = 'string' | 'number' | 'url' | 'list' | 'boolean';
 

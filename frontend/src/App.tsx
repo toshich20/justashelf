@@ -8,13 +8,13 @@ import { CategoriesView } from './components/CategoriesView';
 import { FriendsView } from './components/FriendsView';
 import { HelpModal } from './components/HelpModal';
 import { ItemDetailPanel } from './components/ItemDetailPanel';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileUserMenu } from './components/MobileUserMenu';
 import { TelegramLinkModal } from './components/TelegramLinkModal';
 import { TuiPanel } from './components/TuiPanel';
 import { UserAvatar } from './components/UserAvatar';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
-import type { AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
-
-type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
+import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
 
 const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
   INBOX: { label: '[inbox]', color: '#e0af68', next: 'SAVED' },
@@ -51,6 +51,7 @@ export default function App() {
   const [ytAuthOpen, setYtAuthOpen] = useState(false);
   const [tgModalOpen, setTgModalOpen] = useState(false);
   const [avatarModalOpen, setAvatarModalOpen] = useState(false);
+  const [mobileUserMenuOpen, setMobileUserMenuOpen] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -160,6 +161,7 @@ export default function App() {
         if (tgModalOpen) setTgModalOpen(false);
         else if (ytAuthOpen) setYtAuthOpen(false);
         else if (helpOpen) setHelpOpen(false);
+        else if (mobileUserMenuOpen) setMobileUserMenuOpen(false);
         else if (isTyping) target?.blur();
         return;
       }
@@ -219,7 +221,7 @@ export default function App() {
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
+  }, [user, modalOpen, helpOpen, ytAuthOpen, tgModalOpen, mobileUserMenuOpen, activeTab, items, categories, selectedCategoryId, selectedItemId, selectedItem]);
 
   // Smoothly keep the arrow-selected shelf item visible inside the scroll container
   useEffect(() => {
@@ -244,11 +246,23 @@ export default function App() {
   }
 
   function handleLogout() {
+    setMobileUserMenuOpen(false);
     setToken(null);
     setUser(null);
     setActiveTab('shelf');
     setItems([]);
     setCategories([]);
+  }
+
+  function handleMobileSelectTab(tab: ActiveTab) {
+    setMobileUserMenuOpen(false);
+    if (tab === 'friends') {
+      void loadMetaStatus();
+    }
+    if (tab !== activeTab) {
+      window.scrollTo({ top: 0 });
+    }
+    setActiveTab(tab);
   }
 
   function previewMetadataLine(item: Item): string {
@@ -279,17 +293,20 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#0c0e14] text-[#c0caf5] flex flex-col">
       {/* Top TUI Command Bar */}
-      <header className="border-b border-[#262b3d] bg-[#11131b] px-3 py-2 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
-        <div className="flex items-center gap-3 flex-wrap">
+      <header className="border-b border-[#262b3d] bg-[#11131b] px-3 py-2 flex items-center justify-between gap-2 md:flex-wrap sticky top-0 z-40">
+        <div className="flex items-center gap-3 md:flex-wrap min-w-0">
           <button
             type="button"
-            onClick={() => setActiveTab('shelf')}
-            className="text-xs font-bold tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer"
+            onClick={() => {
+              setMobileUserMenuOpen(false);
+              setActiveTab('shelf');
+            }}
+            className="text-xs font-bold tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer shrink-0"
           >
             JUSTASHELF
           </button>
 
-          <nav className="flex items-center gap-1">
+          <nav className="hidden md:flex items-center gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('shelf')}
@@ -345,20 +362,22 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap">
-          {aiStatus && (
-            <div className="flex items-center gap-1.5">
-              <div
-                title={`${aiStatus.baseUrl} — ${aiStatus.message}`}
-                className="hidden md:flex items-center gap-1.5 text-[0.72rem] px-2 py-1 border border-[#262b3d] bg-[#0c0e14]"
-              >
-                <span className={aiStatus.available ? 'text-[#9ece6a]' : 'text-[#e0af68]'}>
-                  {aiStatus.available ? '●' : '○'}
-                </span>
-                <span className="text-[#7982a9]">AI:</span>
-                <span className="text-[#c0caf5]">{aiStatus.model}</span>
-              </div>
-              {aiStatus.canManageCookies && (
+        <div className="flex items-center gap-2 md:flex-wrap shrink-0">
+          {(aiStatus || telegramStatus) && (
+            <div className="hidden md:flex items-center gap-1.5">
+              {aiStatus && (
+                <div
+                  title={`${aiStatus.baseUrl} — ${aiStatus.message}`}
+                  className="flex items-center gap-1.5 text-[0.72rem] px-2 py-1 border border-[#262b3d] bg-[#0c0e14]"
+                >
+                  <span className={aiStatus.available ? 'text-[#9ece6a]' : 'text-[#e0af68]'}>
+                    {aiStatus.available ? '●' : '○'}
+                  </span>
+                  <span className="text-[#7982a9]">AI:</span>
+                  <span className="text-[#c0caf5]">{aiStatus.model}</span>
+                </div>
+              )}
+              {aiStatus?.canManageCookies && (
                 <button
                   type="button"
                   onClick={() => setYtAuthOpen(true)}
@@ -396,25 +415,27 @@ export default function App() {
           <button
             type="button"
             onClick={() => {
+              setMobileUserMenuOpen(false);
               setEditingItem(null);
               setReanalyzeOnOpen(false);
               setModalOpen(true);
             }}
-            className="tui-btn tui-btn-primary py-1 font-semibold"
+            className="tui-btn tui-btn-primary py-1 px-2 md:px-3 font-semibold shrink-0"
           >
-            [+ добавить (n)]
+            <span className="md:hidden">[+ добавить]</span>
+            <span className="hidden md:inline">[+ добавить (n)]</span>
           </button>
 
           <button
             type="button"
             onClick={() => setHelpOpen(true)}
             title="Горячие клавиши (?)"
-            className="tui-btn py-1 px-2 text-[#7982a9]"
+            className="hidden md:inline-flex tui-btn py-1 px-2 text-[#7982a9]"
           >
             [?]
           </button>
 
-          <div className="flex items-center gap-2 pl-2 border-l border-[#262b3d] text-xs">
+          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-[#262b3d] text-xs">
             <button
               type="button"
               onClick={() => setAvatarModalOpen(true)}
@@ -438,11 +459,25 @@ export default function App() {
               [exit]
             </button>
           </div>
+
+          <MobileUserMenu
+            user={user}
+            open={mobileUserMenuOpen}
+            aiStatus={aiStatus}
+            telegramStatus={telegramStatus}
+            onToggle={() => setMobileUserMenuOpen((v) => !v)}
+            onClose={() => setMobileUserMenuOpen(false)}
+            onOpenAvatar={() => setAvatarModalOpen(true)}
+            onOpenYtAuth={() => setYtAuthOpen(true)}
+            onOpenTelegram={() => setTgModalOpen(true)}
+            onOpenHelp={() => setHelpOpen(true)}
+            onLogout={handleLogout}
+          />
         </div>
       </header>
 
       {/* Main Content Workspace */}
-      <main className="flex-1 p-3 sm:p-4 max-w-[1920px] w-full mx-auto">
+      <main className="flex-1 px-3 pt-3 sm:px-4 sm:pt-4 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-4 max-w-[1920px] w-full mx-auto">
         {activeTab === 'shelf' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* Left Sidebar: Shelves, Status, Privacy, Tags */}
@@ -786,8 +821,8 @@ export default function App() {
         {activeTab === 'admin' && user.isAdmin && <AdminView />}
       </main>
 
-      {/* Bottom TUI Status Footer */}
-      <footer className="border-t border-[#262b3d] bg-[#11131b] px-3 py-1.5 text-[0.72rem] text-[#565f89] flex flex-wrap items-center justify-between gap-2">
+      {/* Bottom TUI Status Footer (desktop only) */}
+      <footer className="hidden md:flex border-t border-[#262b3d] bg-[#11131b] px-3 py-1.5 text-[0.72rem] text-[#565f89] flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 flex-wrap">
           <span><b className="text-[#7982a9]">↑↓/jk</b>:объекты</span>
           <span><b className="text-[#7982a9]">←→/hl</b>:полки</span>
@@ -800,6 +835,14 @@ export default function App() {
         </div>
         <div>justashelf // system24 tui</div>
       </footer>
+
+      {/* Fixed Mobile Bottom Navigation */}
+      <MobileBottomNav
+        activeTab={activeTab}
+        isAdmin={user.isAdmin}
+        incomingFriendCount={incomingFriendCount}
+        onSelectTab={handleMobileSelectTab}
+      />
 
       {/* Unified Add / Edit Modal */}
       {modalOpen && (
