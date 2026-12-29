@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Copy } from 'lucide-react';
 import { api } from '../api';
 import type { Category, FriendEntry, FriendsOverview, Item, UserSearchResult } from '../types';
+import { ConfirmModal } from './ConfirmModal';
 import { ItemDetailPanel } from './ItemDetailPanel';
 import { MobileInspectorModal } from './MobileInspectorModal';
 import { TuiPanel } from './TuiPanel';
@@ -34,6 +35,14 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
   const [error, setError] = useState('');
   const [cloning, setCloning] = useState(false);
   const [cloningCatId, setCloningCatId] = useState<number | null>(null);
+  const [pendingRemove, setPendingRemove] = useState<{
+    friendshipId: number;
+    title: string;
+    message: string;
+    detail?: string;
+    confirmLabel: string;
+  } | null>(null);
+  const [removing, setRemoving] = useState(false);
 
   async function loadOverview() {
     try {
@@ -59,6 +68,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
   // Arrow-key navigation: ←/→ switches friends, ↑/↓ navigates friend's items
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if (pendingRemove) return;
       const target = e.target as HTMLElement | null;
       const isTyping =
         target &&
@@ -96,7 +106,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
     }
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [overview.friends, selectedFriend, friendItems, selectedItem]);
+  }, [overview.friends, selectedFriend, friendItems, selectedItem, pendingRemove]);
 
   useEffect(() => {
     if (!selectedItem) return;
@@ -191,13 +201,19 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
     }
   }
 
-  async function handleRemove(friendshipId: number) {
+  async function confirmRemoveFriendship() {
+    if (!pendingRemove) return;
+    setRemoving(true);
     setError('');
     try {
-      await api.removeFriendship(friendshipId);
+      await api.removeFriendship(pendingRemove.friendshipId);
+      setPendingRemove(null);
       await loadOverview();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Ошибка удаления');
+      setPendingRemove(null);
+    } finally {
+      setRemoving(false);
     }
   }
 
@@ -339,7 +355,18 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleRemove(req.friendshipId)}
+                      onClick={() =>
+                        setPendingRemove({
+                          friendshipId: req.friendshipId,
+                          title: 'confirm :: decline',
+                          message: `Отклонить заявку в друзья от @${req.username}?`,
+                          detail:
+                            req.displayName && req.displayName !== req.username
+                              ? req.displayName
+                              : undefined,
+                          confirmLabel: '[отклонить]',
+                        })
+                      }
                       className="tui-btn tui-btn-danger py-1 text-[0.72rem]"
                     >
                       [×]
@@ -397,7 +424,16 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        void handleRemove(f.friendshipId);
+                        setPendingRemove({
+                          friendshipId: f.friendshipId,
+                          title: 'confirm :: remove friend',
+                          message: `Удалить @${f.username} из друзей?`,
+                          detail:
+                            f.displayName && f.displayName !== f.username
+                              ? `${f.displayName} — доступ к публичным полкам друг друга будет закрыт.`
+                              : 'Доступ к публичным полкам друг друга будет закрыт.',
+                          confirmLabel: '[да, удалить]',
+                        });
                       }}
                       title="Удалить из друзей"
                       className="text-[0.72rem] text-[#565f89] hover:text-[#f7768e] px-1 cursor-pointer"
@@ -424,7 +460,14 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                   </div>
                   <button
                     type="button"
-                    onClick={() => handleRemove(req.friendshipId)}
+                    onClick={() =>
+                      setPendingRemove({
+                        friendshipId: req.friendshipId,
+                        title: 'confirm :: cancel',
+                        message: `Отменить исходящую заявку для @${req.username}?`,
+                        confirmLabel: '[отменить заявку]',
+                      })
+                    }
                     className="text-[0.72rem] text-[#565f89] hover:text-[#f7768e] cursor-pointer"
                   >
                     [cancel]
@@ -611,6 +654,18 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           setModalCloneNotice('');
         }}
         onClone={handleClone}
+      />
+
+      {/* TUI Confirm Modal for Removing Friends / Requests */}
+      <ConfirmModal
+        open={Boolean(pendingRemove)}
+        title={pendingRemove?.title}
+        message={pendingRemove?.message || ''}
+        detail={pendingRemove?.detail}
+        confirmLabel={pendingRemove?.confirmLabel}
+        busy={removing}
+        onConfirm={() => void confirmRemoveFriendship()}
+        onCancel={() => setPendingRemove(null)}
       />
     </div>
   );
