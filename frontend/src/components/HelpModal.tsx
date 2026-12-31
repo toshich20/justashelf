@@ -39,12 +39,12 @@ export function HelpModal({ isAdmin = false, onClose }: HelpModalProps) {
             {shortcuts.map(([key, desc]) => (
               <div
                 key={key}
-                className="flex items-center justify-between gap-4 border-b border-[#262b3d]/60 py-1.5 text-xs"
+                className="flex items-center justify-between gap-4 border-b border-line/60 py-1.5 text-xs"
               >
-                <span className="px-1.5 py-0.5 border border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff] font-semibold min-w-[90px] text-center">
+                <span className="px-1.5 py-0.5 border border-accent/50 rounded-chip bg-accent/10 text-accent font-semibold min-w-[90px] text-center">
                   {key}
                 </span>
-                <span className="text-[#c0caf5] flex-1">{desc}</span>
+                <span className="text-ink flex-1">{desc}</span>
               </div>
             ))}
           </div>

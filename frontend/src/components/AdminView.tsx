@@ -7,8 +7,8 @@ import { UserAvatar } from './UserAvatar';
 type UserSortKey = 'id' | 'items' | 'media' | 'activity' | 'created';
 
 const STATUS_META: Record<ItemStatus, { label: string; color: string }> = {
-  SAVED: { label: 'saved', color: '#7dcfff' },
-  ARCHIVED: { label: 'archived', color: '#565f89' },
+  SAVED: { label: 'saved', color: 'var(--accent-primary)' },
+  ARCHIVED: { label: 'archived', color: 'var(--text-muted)' },
 };
 
 function formatBytes(bytes: number): string {
@@ -183,7 +183,7 @@ export function AdminView() {
 
   if (loading && !data) {
     return (
-      <div className="border border-[#262b3d] bg-[#11131b] py-16 text-center text-xs text-[#7dcfff]">
+      <div className="border border-line rounded-panel bg-panel py-16 text-center text-xs text-accent">
         &gt;&gt; loading admin telemetry...
       </div>
     );
@@ -193,7 +193,7 @@ export function AdminView() {
     return (
       <TuiPanel title="admin :: error" active>
         <div className="space-y-3 text-xs">
-          <div className="text-[#f7768e]">Ошибка загрузки: {error}</div>
+          <div className="text-danger">Ошибка загрузки: {error}</div>
           <button type="button" onClick={() => void loadOverview(true)} className="tui-btn tui-btn-primary">
             [повторить]
           </button>
@@ -215,20 +215,20 @@ export function AdminView() {
   return (
     <div className="space-y-4">
       {/* Admin Control Strip */}
-      <div className="border border-[#bb9af7]/50 bg-[#11131b] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="border border-admin/50 rounded-panel bg-panel px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-3 flex-wrap">
-          <span className="px-1.5 py-0.5 border border-[#bb9af7]/60 bg-[#bb9af7]/15 text-[#bb9af7] font-bold">
+          <span className="px-1.5 py-0.5 border border-admin/60 rounded-chip bg-admin/15 text-admin font-bold">
             ADMIN CONSOLE
           </span>
-          <span className="text-[#9ece6a]">● online</span>
-          <span className="text-[#7982a9]">
-            uptime: <b className="text-[#c0caf5]">{formatUptime(system.jvmUptimeSeconds)}</b>
+          <span className="text-ok">● online</span>
+          <span className="text-ink-dim">
+            uptime: <b className="text-ink">{formatUptime(system.jvmUptimeSeconds)}</b>
           </span>
-          <span className="text-[#7982a9] hidden sm:inline">
-            pg: <b className="text-[#c0caf5]">{database.postgresVersion.split(' ')[0]}</b>
+          <span className="text-ink-dim hidden sm:inline">
+            pg: <b className="text-ink">{database.postgresVersion.split(' ')[0]}</b>
           </span>
           {lastUpdated && (
-            <span className="text-[#565f89] hidden md:inline">
+            <span className="text-ink-muted hidden md:inline">
               обновлено: {formatDateTime(lastUpdated)}
             </span>
           )}
@@ -239,7 +239,7 @@ export function AdminView() {
             type="button"
             onClick={() => setAutoRefresh((v) => !v)}
             className={`tui-btn py-1 text-[0.72rem] ${
-              autoRefresh ? 'border-[#9ece6a] text-[#9ece6a] bg-[#9ece6a]/10' : 'text-[#7982a9]'
+              autoRefresh ? 'border-ok text-ok bg-ok/10' : 'text-ink-dim'
             }`}
           >
             {autoRefresh ? '[● auto 30s]' : '[○ auto 30s]'}
@@ -256,14 +256,14 @@ export function AdminView() {
       </div>
 
       {error && (
-        <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 px-3 py-2 text-xs text-[#f7768e]">
+        <div className="border border-danger/60 rounded-ctrl bg-danger/10 px-3 py-2 text-xs text-danger">
           ! {error}
         </div>
       )}
       {notice && (
-        <div className="border border-[#9ece6a]/60 bg-[#9ece6a]/10 px-3 py-2 text-xs text-[#9ece6a] flex items-center justify-between gap-2">
+        <div className="border border-ok/60 rounded-ctrl bg-ok/10 px-3 py-2 text-xs text-ok flex items-center justify-between gap-2">
           <span>✓ {notice}</span>
-          <button type="button" onClick={() => setNotice('')} className="text-[#7982a9] hover:text-[#c0caf5] cursor-pointer">
+          <button type="button" onClick={() => setNotice('')} className="text-ink-dim hover:text-ink cursor-pointer">
             [x]
           </button>
         </div>
@@ -274,23 +274,23 @@ export function AdminView() {
         <TuiPanel title="users" rightLabel={`[+${summary.newUsersLast7Days} / 7d]`}>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold text-[#7dcfff]">{summary.totalUsers}</span>
-              <span className="text-[0.72rem] text-[#9ece6a]">
+              <span className="text-2xl font-bold text-accent">{summary.totalUsers}</span>
+              <span className="text-[0.72rem] text-ok">
                 актив. 7д: {summary.activeUsersLast7Days}
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-[#262b3d]">
-              <div className="text-[#7982a9]">
-                новых 30д: <span className="text-[#c0caf5]">+{summary.newUsersLast30Days}</span>
+            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-line">
+              <div className="text-ink-dim">
+                новых 30д: <span className="text-ink">+{summary.newUsersLast30Days}</span>
               </div>
-              <div className="text-[#7982a9]">
-                telegram: <span className="text-[#73daca]">{summary.telegramLinkedUsers}</span>
+              <div className="text-ink-dim">
+                telegram: <span className="text-teal">{summary.telegramLinkedUsers}</span>
               </div>
-              <div className="text-[#7982a9]">
-                дружб: <span className="text-[#c0caf5]">{summary.acceptedFriendships}</span>
+              <div className="text-ink-dim">
+                дружб: <span className="text-ink">{summary.acceptedFriendships}</span>
               </div>
-              <div className="text-[#7982a9]">
-                заявок: <span className="text-[#e0af68]">{summary.pendingFriendships}</span>
+              <div className="text-ink-dim">
+                заявок: <span className="text-warn">{summary.pendingFriendships}</span>
               </div>
             </div>
           </div>
@@ -299,23 +299,23 @@ export function AdminView() {
         <TuiPanel title="items" rightLabel={`[+${summary.newItemsLast24h} / 24h]`}>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold text-[#73daca]">{summary.totalItems}</span>
-              <span className="text-[0.72rem] text-[#7982a9]">
+              <span className="text-2xl font-bold text-teal">{summary.totalItems}</span>
+              <span className="text-[0.72rem] text-ink-dim">
                 ~{avgItemsPerUser} / польз.
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-[#262b3d]">
-              <div className="text-[#7982a9]">
-                public: <span className="text-[#9ece6a]">{summary.publicItems}</span>
+            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-line">
+              <div className="text-ink-dim">
+                public: <span className="text-ok">{summary.publicItems}</span>
               </div>
-              <div className="text-[#7982a9]">
-                private: <span className="text-[#f7768e]">{summary.privateItems}</span>
+              <div className="text-ink-dim">
+                private: <span className="text-danger">{summary.privateItems}</span>
               </div>
-              <div className="text-[#7982a9]">
-                за 7д / 30д: <span className="text-[#c0caf5]">+{summary.newItemsLast7Days} / +{summary.newItemsLast30Days}</span>
+              <div className="text-ink-dim">
+                за 7д / 30д: <span className="text-ink">+{summary.newItemsLast7Days} / +{summary.newItemsLast30Days}</span>
               </div>
-              <div className="text-[#7982a9]">
-                полок всего: <span className="text-[#bb9af7]">{summary.totalCategories}</span>
+              <div className="text-ink-dim">
+                полок всего: <span className="text-admin">{summary.totalCategories}</span>
               </div>
             </div>
           </div>
@@ -324,26 +324,26 @@ export function AdminView() {
         <TuiPanel title="postgresql :: db" rightLabel={`[${database.databaseName}]`}>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold text-[#bb9af7]">
+              <span className="text-2xl font-bold text-admin">
                 {formatBytes(database.totalSizeBytes)}
               </span>
-              <span className="text-[0.72rem] text-[#9ece6a]">
+              <span className="text-[0.72rem] text-ok">
                 hit: {database.cacheHitRatio.toFixed(1)}%
               </span>
             </div>
-            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-[#262b3d]">
-              <div className="text-[#7982a9]">
+            <div className="grid grid-cols-2 gap-1.5 text-[0.72rem] pt-1 border-t border-line">
+              <div className="text-ink-dim">
                 conns:{' '}
-                <span className="text-[#c0caf5]">
+                <span className="text-ink">
                   {database.activeConnections}/{database.maxConnections}
                 </span>
               </div>
-              <div className="text-[#7982a9]">
-                таблиц: <span className="text-[#c0caf5]">{database.tables.length}</span>
+              <div className="text-ink-dim">
+                таблиц: <span className="text-ink">{database.tables.length}</span>
               </div>
-              <div className="text-[#7982a9] col-span-2 truncate">
+              <div className="text-ink-dim col-span-2 truncate">
                 с фото / url:{' '}
-                <span className="text-[#c0caf5]">
+                <span className="text-ink">
                   {summary.itemsWithImages} / {summary.itemsWithSourceUrl}
                 </span>
               </div>
@@ -354,28 +354,33 @@ export function AdminView() {
         <TuiPanel title="uploads :: disk" rightLabel={`[${storage.fileCount} files]`}>
           <div className="space-y-2">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-2xl font-bold text-[#e0af68]">
+              <span className="text-2xl font-bold text-warn">
                 {formatBytes(storage.totalBytes)}
               </span>
               <span
                 className={`text-[0.72rem] ${
-                  storage.orphanedFileCount > 0 ? 'text-[#f7768e]' : 'text-[#9ece6a]'
+                  storage.orphanedFileCount > 0 ? 'text-danger' : 'text-ok'
                 }`}
               >
                 лишних: {storage.orphanedFileCount}
               </span>
             </div>
-            <div className="space-y-1 pt-1 border-t border-[#262b3d]">
-              <div className="flex items-center justify-between text-[0.7rem] text-[#7982a9]">
+            <div className="space-y-1 pt-1 border-t border-line">
+              <div className="flex items-center justify-between text-[0.7rem] text-ink-dim">
                 <span>диск: {formatBytes(storage.diskUsedBytes)} / {formatBytes(storage.diskTotalBytes)}</span>
-                <span className="text-[#c0caf5]">{diskPct.toFixed(1)}%</span>
+                <span className="text-ink">{diskPct.toFixed(1)}%</span>
               </div>
-              <div className="h-1.5 w-full bg-[#0c0e14] border border-[#262b3d]">
+              <div className="h-1.5 w-full bg-canvas border border-line rounded-chip overflow-hidden">
                 <div
                   className="h-full transition-all"
                   style={{
                     width: `${diskPct}%`,
-                    backgroundColor: diskPct > 85 ? '#f7768e' : diskPct > 65 ? '#e0af68' : '#73daca',
+                    backgroundColor:
+                      diskPct > 85
+                        ? 'var(--accent-rose)'
+                        : diskPct > 65
+                        ? 'var(--accent-amber)'
+                        : 'var(--accent-teal)',
                   }}
                 />
               </div>
@@ -395,7 +400,7 @@ export function AdminView() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-[#262b3d] text-[0.7rem] uppercase text-[#565f89]">
+                  <tr className="border-b border-line text-[0.7rem] uppercase text-ink-muted">
                     <th className="py-1.5 pr-3">таблица</th>
                     <th className="py-1.5 px-2 text-right">строк</th>
                     <th className="py-1.5 px-2 text-right">данные</th>
@@ -408,18 +413,18 @@ export function AdminView() {
                   {database.tables.map((t) => {
                     const pct = Math.max(2, Math.round((t.totalBytes / maxTableBytes) * 100));
                     return (
-                      <tr key={t.tableName} className="border-b border-[#262b3d]/50 hover:bg-[#161925]">
+                      <tr key={t.tableName} className="border-b border-line/50 hover:bg-elevated">
                         <td className="py-1.5 pr-3">
-                          <div className="text-[#c0caf5] font-medium">{t.tableName}</div>
-                          <div className="h-1 w-28 bg-[#0c0e14] mt-1">
-                            <div className="h-full bg-[#bb9af7]" style={{ width: `${pct}%` }} />
+                          <div className="text-ink font-medium">{t.tableName}</div>
+                          <div className="h-1 w-28 bg-canvas rounded-chip overflow-hidden mt-1">
+                            <div className="h-full bg-admin" style={{ width: `${pct}%` }} />
                           </div>
                         </td>
-                        <td className="py-1.5 px-2 text-right text-[#7dcfff]">{t.rowCount}</td>
-                        <td className="py-1.5 px-2 text-right text-[#a9b1d6]">{formatBytes(t.tableBytes)}</td>
-                        <td className="py-1.5 px-2 text-right text-[#7982a9]">{formatBytes(t.indexBytes)}</td>
-                        <td className="py-1.5 px-2 text-right text-[#565f89]">{formatBytes(t.toastBytes)}</td>
-                        <td className="py-1.5 pl-2 text-right font-semibold text-[#c0caf5]">
+                        <td className="py-1.5 px-2 text-right text-accent">{t.rowCount}</td>
+                        <td className="py-1.5 px-2 text-right text-ink-soft">{formatBytes(t.tableBytes)}</td>
+                        <td className="py-1.5 px-2 text-right text-ink-dim">{formatBytes(t.indexBytes)}</td>
+                        <td className="py-1.5 px-2 text-right text-ink-muted">{formatBytes(t.toastBytes)}</td>
+                        <td className="py-1.5 pl-2 text-right font-semibold text-ink">
                           {formatBytes(t.totalBytes)}
                         </td>
                       </tr>
@@ -432,7 +437,7 @@ export function AdminView() {
 
           <TuiPanel title="activity :: last 14 days" rightLabel="[items / day]">
             <div className="space-y-3">
-              <div className="grid grid-cols-14 gap-1 items-end h-28 pt-4 px-1 bg-[#0c0e14] border border-[#262b3d]">
+              <div className="grid grid-cols-14 gap-1 items-end h-28 pt-4 px-1 bg-canvas border border-line rounded-card">
                 {dailyActivity.map((day) => {
                   const hPct = day.itemsCreated > 0 ? Math.max(8, Math.round((day.itemsCreated / maxDailyItems) * 100)) : 2;
                   return (
@@ -441,37 +446,37 @@ export function AdminView() {
                       title={`${day.date}: +${day.itemsCreated} объектов, +${day.usersRegistered} польз.`}
                       className="flex flex-col items-center justify-end h-full group"
                     >
-                      <span className="text-[0.62rem] text-[#7982a9] group-hover:text-[#7dcfff] mb-0.5">
+                      <span className="text-[0.62rem] text-ink-dim group-hover:text-accent mb-0.5">
                         {day.itemsCreated > 0 ? day.itemsCreated : ''}
                       </span>
                       <div
-                        className="w-full transition-colors"
+                        className="w-full rounded-t-[3px] transition-colors"
                         style={{
                           height: `${hPct}%`,
-                          backgroundColor: day.itemsCreated > 0 ? '#7dcfff' : '#262b3d',
+                          backgroundColor: day.itemsCreated > 0 ? 'var(--accent-primary)' : 'var(--border-dim)',
                         }}
                       />
                     </div>
                   );
                 })}
               </div>
-              <div className="grid grid-cols-14 gap-1 text-center text-[0.6rem] text-[#565f89]">
+              <div className="grid grid-cols-14 gap-1 text-center text-[0.6rem] text-ink-muted">
                 {dailyActivity.map((day, idx) => (
                   <div key={day.date} className="truncate">
                     {idx % 2 === 0 || idx === dailyActivity.length - 1 ? formatShortDay(day.date) : ''}
                   </div>
                 ))}
               </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[0.72rem] text-[#7982a9]">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[0.72rem] text-ink-dim">
                 <span>
                   за 14 дней создано объектов:{' '}
-                  <b className="text-[#7dcfff]">
+                  <b className="text-accent">
                     {dailyActivity.reduce((acc, d) => acc + d.itemsCreated, 0)}
                   </b>
                 </span>
                 <span>
                   новых регистраций:{' '}
-                  <b className="text-[#9ece6a]">
+                  <b className="text-ok">
                     +{dailyActivity.reduce((acc, d) => acc + d.usersRegistered, 0)}
                   </b>
                 </span>
@@ -486,8 +491,8 @@ export function AdminView() {
             <div className="space-y-4">
               {/* Status distribution */}
               <div className="space-y-2">
-                <div className="text-[0.68rem] uppercase text-[#565f89]">по статусам</div>
-                <div className="h-2.5 w-full bg-[#0c0e14] border border-[#262b3d] flex overflow-hidden">
+                <div className="text-[0.68rem] uppercase text-ink-muted">по статусам</div>
+                <div className="h-2.5 w-full bg-canvas border border-line rounded-chip flex overflow-hidden">
                   {(['SAVED', 'ARCHIVED'] as ItemStatus[]).map((st) => {
                     const count = itemsByStatus[st] || 0;
                     const pct = summary.totalItems > 0 ? (count / summary.totalItems) * 100 : 0;
@@ -508,10 +513,10 @@ export function AdminView() {
                     return (
                       <div
                         key={st}
-                        className="border border-[#262b3d] bg-[#0c0e14] px-2 py-1 flex items-center justify-between"
+                        className="border border-line rounded-ctrl bg-canvas px-2 py-1 flex items-center justify-between"
                       >
                         <span style={{ color: STATUS_META[st].color }}>{STATUS_META[st].label}</span>
-                        <span className="text-[#c0caf5] font-semibold">{count}</span>
+                        <span className="text-ink font-semibold">{count}</span>
                       </div>
                     );
                   })}
@@ -519,10 +524,10 @@ export function AdminView() {
               </div>
 
               {/* Top Categories */}
-              <div className="space-y-1.5 pt-2 border-t border-[#262b3d]">
-                <div className="text-[0.68rem] uppercase text-[#565f89]">топ полок (все пользователи)</div>
+              <div className="space-y-1.5 pt-2 border-t border-line">
+                <div className="text-[0.68rem] uppercase text-ink-muted">топ полок (все пользователи)</div>
                 {topCategories.length === 0 ? (
-                  <div className="text-xs text-[#565f89]">Нет категорий</div>
+                  <div className="text-xs text-ink-muted">Нет категорий</div>
                 ) : (
                   <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
                     {topCategories.map((cat) => {
@@ -532,17 +537,17 @@ export function AdminView() {
                           <div className="flex items-center justify-between gap-2">
                             <span className="truncate flex items-center gap-1.5">
                               <span style={{ color: cat.accentColor }}>{cat.icon}</span>
-                              <span className="text-[#c0caf5]">{cat.name}</span>
-                              <span className="text-[0.68rem] text-[#565f89]">/{cat.slug}</span>
+                              <span className="text-ink">{cat.name}</span>
+                              <span className="text-[0.68rem] text-ink-muted">/{cat.slug}</span>
                             </span>
-                            <span className="text-[0.72rem] text-[#7982a9] shrink-0">
-                              <b className="text-[#c0caf5]">{cat.itemCount}</b> · {cat.userCount}u
+                            <span className="text-[0.72rem] text-ink-dim shrink-0">
+                              <b className="text-ink">{cat.itemCount}</b> · {cat.userCount}u
                             </span>
                           </div>
-                          <div className="h-1 bg-[#0c0e14]">
+                          <div className="h-1 bg-canvas rounded-chip overflow-hidden">
                             <div
                               className="h-full"
-                              style={{ width: `${pct}%`, backgroundColor: cat.accentColor || '#7dcfff' }}
+                              style={{ width: `${pct}%`, backgroundColor: cat.accentColor || 'var(--accent-primary)' }}
                             />
                           </div>
                         </div>
@@ -556,9 +561,9 @@ export function AdminView() {
 
           <TuiPanel title="storage :: uploads breakdown" rightLabel={`[${formatBytes(storage.totalBytes)}]`}>
             <div className="space-y-3 text-xs">
-              <div className="text-[0.72rem] text-[#565f89] truncate">
-                dir: <span className="text-[#a9b1d6]">{storage.uploadDir}</span> · свободно на диске:{' '}
-                <span className="text-[#9ece6a]">{formatBytes(storage.diskUsableBytes)}</span>
+              <div className="text-[0.72rem] text-ink-muted truncate">
+                dir: <span className="text-ink-soft">{storage.uploadDir}</span> · свободно на диске:{' '}
+                <span className="text-ok">{formatBytes(storage.diskUsableBytes)}</span>
               </div>
 
               {storage.byExtension.length > 0 && (
@@ -566,35 +571,35 @@ export function AdminView() {
                   {storage.byExtension.map((ext) => (
                     <div
                       key={ext.extension}
-                      className="border border-[#262b3d] bg-[#0c0e14] px-2 py-1 flex items-center justify-between text-[0.72rem]"
+                      className="border border-line rounded-ctrl bg-canvas px-2 py-1 flex items-center justify-between text-[0.72rem]"
                     >
-                      <span className="text-[#7dcfff]">{ext.extension}</span>
-                      <span className="text-[#7982a9]">
-                        {ext.fileCount} · <b className="text-[#c0caf5]">{formatBytes(ext.totalBytes)}</b>
+                      <span className="text-accent">{ext.extension}</span>
+                      <span className="text-ink-dim">
+                        {ext.fileCount} · <b className="text-ink">{formatBytes(ext.totalBytes)}</b>
                       </span>
                     </div>
                   ))}
                 </div>
               )}
 
-              <div className="border border-[#262b3d] bg-[#0c0e14] p-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="border border-line rounded-card bg-canvas p-2.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="space-y-0.5 text-[0.72rem]">
-                  <div className="text-[#7982a9]">
+                  <div className="text-ink-dim">
                     Неиспользуемые файлы (orphans):{' '}
-                    <b className={storage.orphanedFileCount > 0 ? 'text-[#e0af68]' : 'text-[#9ece6a]'}>
+                    <b className={storage.orphanedFileCount > 0 ? 'text-warn' : 'text-ok'}>
                       {storage.orphanedFileCount} ({formatBytes(storage.orphanedBytes)})
                     </b>
                   </div>
                   {storage.orphanedFileCount > storage.cleanableOrphanCount && (
-                    <div className="text-[0.68rem] text-[#565f89]">
+                    <div className="text-[0.68rem] text-ink-muted">
                       Доступно к очистке (&gt;1ч): {storage.cleanableOrphanCount} (
                       {formatBytes(storage.cleanableOrphanBytes)})
                     </div>
                   )}
-                  <div className="text-[0.68rem] text-[#565f89]">
+                  <div className="text-[0.68rem] text-ink-muted">
                     Автоочистка:{' '}
                     {storage.orphanCleanupEnabled ? (
-                      <span className="text-[#73daca]">
+                      <span className="text-teal">
                         вкл ({storage.orphanCleanupCron}, {storage.orphanCleanupZone})
                       </span>
                     ) : (
@@ -633,7 +638,7 @@ export function AdminView() {
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="relative flex-1 min-w-[220px] max-w-md">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#565f89] text-xs select-none">
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted text-xs select-none">
                 /
               </span>
               <input
@@ -645,7 +650,7 @@ export function AdminView() {
               />
             </div>
             <div className="flex items-center gap-1 flex-wrap text-[0.72rem]">
-              <span className="text-[#565f89] mr-1">сорт:</span>
+              <span className="text-ink-muted mr-1">сорт:</span>
               {(
                 [
                   ['items', 'объекты'],
@@ -659,10 +664,10 @@ export function AdminView() {
                   key={key}
                   type="button"
                   onClick={() => handleSort(key)}
-                  className={`px-2 py-0.5 border cursor-pointer ${
+                  className={`px-2 py-0.5 border rounded-chip cursor-pointer ${
                     sortBy === key
-                      ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                      : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+                      ? 'border-accent bg-accent/12 text-accent'
+                      : 'border-line text-ink-dim hover:text-ink'
                   }`}
                 >
                   {label}
@@ -675,7 +680,7 @@ export function AdminView() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-[#262b3d] text-[0.7rem] uppercase text-[#565f89]">
+                <tr className="border-b border-line text-[0.7rem] uppercase text-ink-muted">
                   <th className="py-1.5 pr-2">ID</th>
                   <th className="py-1.5 px-2">пользователь</th>
                   <th className="py-1.5 px-2 text-right">объекты</th>
@@ -690,8 +695,8 @@ export function AdminView() {
               </thead>
               <tbody>
                 {filteredUsers.map((u) => (
-                  <tr key={u.id} className="border-b border-[#262b3d]/50 hover:bg-[#161925]">
-                    <td className="py-2 pr-2 text-[#565f89]">#{u.id}</td>
+                  <tr key={u.id} className="border-b border-line/50 hover:bg-elevated">
+                    <td className="py-2 pr-2 text-ink-muted">#{u.id}</td>
                     <td className="py-2 px-2">
                       <div className="flex items-center gap-2 min-w-0">
                         <UserAvatar
@@ -702,44 +707,44 @@ export function AdminView() {
                         />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <span className="text-[#73daca] font-semibold">@{u.username}</span>
+                            <span className="text-teal font-semibold">@{u.username}</span>
                             {u.isAdmin && (
-                              <span className="px-1 py-0 text-[0.62rem] border border-[#bb9af7]/60 bg-[#bb9af7]/15 text-[#bb9af7]">
+                              <span className="px-1 py-0 text-[0.62rem] border border-admin/60 rounded-chip bg-admin/15 text-admin">
                                 ADMIN
                               </span>
                             )}
                           </div>
                           {u.displayName && u.displayName !== u.username && (
-                            <div className="text-[0.7rem] text-[#7982a9] truncate">{u.displayName}</div>
+                            <div className="text-[0.7rem] text-ink-dim truncate">{u.displayName}</div>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-2 px-2 text-right font-semibold text-[#c0caf5]">{u.totalItems}</td>
+                    <td className="py-2 px-2 text-right font-semibold text-ink">{u.totalItems}</td>
                     <td className="py-2 px-2 text-right text-[0.72rem]">
-                      <span className="text-[#9ece6a]">{u.publicItems}</span>
-                      <span className="text-[#565f89]"> / </span>
-                      <span className="text-[#f7768e]">{u.privateItems}</span>
+                      <span className="text-ok">{u.publicItems}</span>
+                      <span className="text-ink-muted"> / </span>
+                      <span className="text-danger">{u.privateItems}</span>
                     </td>
-                    <td className="py-2 px-2 text-right text-[#bb9af7]">{u.categoryCount}</td>
-                    <td className="py-2 px-2 text-right text-[#7dcfff]">{u.friendCount}</td>
+                    <td className="py-2 px-2 text-right text-admin">{u.categoryCount}</td>
+                    <td className="py-2 px-2 text-right text-accent">{u.friendCount}</td>
                     <td className="py-2 px-2 text-[0.72rem]">
                       {u.telegramLinked ? (
-                        <span className="text-[#9ece6a]">
+                        <span className="text-ok">
                           {u.telegramUsername ? `@${u.telegramUsername}` : '✓ привязан'}
                         </span>
                       ) : (
-                        <span className="text-[#565f89]">—</span>
+                        <span className="text-ink-muted">—</span>
                       )}
                     </td>
-                    <td className="py-2 px-2 text-right text-[#e0af68]">{formatBytes(u.mediaBytes)}</td>
+                    <td className="py-2 px-2 text-right text-warn">{formatBytes(u.mediaBytes)}</td>
                     <td
-                      className="py-2 px-2 text-right text-[0.72rem] text-[#7982a9]"
+                      className="py-2 px-2 text-right text-[0.72rem] text-ink-dim"
                       title={formatDateTime(u.lastItemAt)}
                     >
                       {formatRelative(u.lastItemAt)}
                     </td>
-                    <td className="py-2 pl-2 text-right text-[0.72rem] text-[#565f89]">
+                    <td className="py-2 pl-2 text-right text-[0.72rem] text-ink-muted">
                       {formatDateShort(u.createdAt)}
                     </td>
                   </tr>
@@ -755,64 +760,64 @@ export function AdminView() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-[0.72rem]">
-              <span className="text-[#7982a9]">JVM Heap</span>
-              <span className="text-[#c0caf5]">
+              <span className="text-ink-dim">JVM Heap</span>
+              <span className="text-ink">
                 {formatBytes(system.jvmHeapUsedBytes)} / {formatBytes(system.jvmHeapMaxBytes)} ({heapPct.toFixed(0)}%)
               </span>
             </div>
-            <div className="h-1.5 bg-[#0c0e14] border border-[#262b3d]">
+            <div className="h-1.5 bg-canvas border border-line rounded-chip overflow-hidden">
               <div
                 className="h-full"
                 style={{
                   width: `${heapPct}%`,
-                  backgroundColor: heapPct > 85 ? '#f7768e' : '#7dcfff',
+                  backgroundColor: heapPct > 85 ? 'var(--accent-rose)' : 'var(--accent-primary)',
                 }}
               />
             </div>
-            <div className="text-[0.72rem] text-[#565f89]">
-              CPU cores: <span className="text-[#a9b1d6]">{system.availableProcessors}</span> · uptime:{' '}
-              <span className="text-[#a9b1d6]">{formatUptime(system.jvmUptimeSeconds)}</span>
+            <div className="text-[0.72rem] text-ink-muted">
+              CPU cores: <span className="text-ink-soft">{system.availableProcessors}</span> · uptime:{' '}
+              <span className="text-ink-soft">{formatUptime(system.jvmUptimeSeconds)}</span>
             </div>
           </div>
 
           <div className="space-y-1 text-[0.72rem]">
-            <div className="text-[#7982a9]">
-              Local AI: <span className="text-[#c0caf5]">{system.aiModel}</span>
+            <div className="text-ink-dim">
+              Local AI: <span className="text-ink">{system.aiModel}</span>
             </div>
-            <div className="text-[#7982a9]">
+            <div className="text-ink-dim">
               Cloud cascade:{' '}
               {system.aiCloudEnabled ? (
-                <span className="text-[#9ece6a]">{system.aiCloudModels.join(' → ')}</span>
+                <span className="text-ok">{system.aiCloudModels.join(' → ')}</span>
               ) : (
-                <span className="text-[#565f89]">выключен</span>
+                <span className="text-ink-muted">выключен</span>
               )}
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 content-start text-[0.72rem]">
             <span
-              className={`px-2 py-0.5 border ${
+              className={`px-2 py-0.5 border rounded-chip ${
                 system.telegramBotEnabled
-                  ? 'border-[#9ece6a]/50 text-[#9ece6a] bg-[#9ece6a]/10'
-                  : 'border-[#262b3d] text-[#565f89]'
+                  ? 'border-ok/50 text-ok bg-ok/10'
+                  : 'border-line text-ink-muted'
               }`}
             >
               TG Bot: {system.telegramBotEnabled ? 'ON' : 'OFF'}
             </span>
             <span
-              className={`px-2 py-0.5 border ${
+              className={`px-2 py-0.5 border rounded-chip ${
                 system.ruProxyEnabled
-                  ? 'border-[#7dcfff]/50 text-[#7dcfff] bg-[#7dcfff]/10'
-                  : 'border-[#262b3d] text-[#565f89]'
+                  ? 'border-accent/50 text-accent bg-accent/10'
+                  : 'border-line text-ink-muted'
               }`}
             >
               RU Proxy: {system.ruProxyEnabled ? 'ON' : 'OFF'}
             </span>
             <span
-              className={`px-2 py-0.5 border ${
+              className={`px-2 py-0.5 border rounded-chip ${
                 system.youtubeCookiesConfigured
-                  ? 'border-[#9ece6a]/50 text-[#9ece6a] bg-[#9ece6a]/10'
-                  : 'border-[#e0af68]/50 text-[#e0af68]'
+                  ? 'border-ok/50 text-ok bg-ok/10'
+                  : 'border-warn/50 text-warn'
               }`}
             >
               YT Cookies: {system.youtubeCookiesConfigured ? 'OK' : 'NONE'}

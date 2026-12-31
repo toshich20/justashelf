@@ -13,6 +13,7 @@ import type {
   ItemStatus,
   TelegramCodeResponse,
   TelegramStatus,
+  UiTheme,
   UserProfile,
   UserSearchResult,
 } from './types';
@@ -92,6 +93,12 @@ export const api = {
   deleteAvatar() {
     return request<UserProfile>('/api/auth/me/avatar', {
       method: 'DELETE',
+    });
+  },
+  updateTheme(theme: UiTheme) {
+    return request<UserProfile>('/api/auth/me/theme', {
+      method: 'PATCH',
+      body: JSON.stringify({ theme }),
     });
   },
 

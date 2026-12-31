@@ -34,15 +34,15 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0e14] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-1">
-          <pre className="text-[#7dcfff] text-xs leading-tight inline-block text-left select-none">
+          <pre className="text-accent text-xs leading-tight inline-block text-left select-none">
 {`┌────────────────────────────────────────┐
 │  JUSTASHELF // SELF-HOSTED TUI CATALOG │
 └────────────────────────────────────────┘`}
           </pre>
-          <p className="text-[#565f89] text-xs">
+          <p className="text-ink-muted text-xs">
             ссылки · скриншоты · фильмы · места · вишлист · рецепты
           </p>
         </div>
@@ -52,14 +52,14 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           rightLabel={mode === 'login' ? '[v1.0]' : '[new user]'}
           active
         >
-          <div className="flex border-b border-[#262b3d] mb-4">
+          <div className="flex border-b border-line mb-4">
             <button
               type="button"
               onClick={() => { setMode('login'); setError(''); }}
               className={`flex-1 py-1.5 text-xs uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
                 mode === 'login'
-                  ? 'border-[#7dcfff] text-[#7dcfff]'
-                  : 'border-transparent text-[#565f89] hover:text-[#c0caf5]'
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               [1] вход
@@ -69,8 +69,8 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
               onClick={() => { setMode('register'); setError(''); }}
               className={`flex-1 py-1.5 text-xs uppercase tracking-wider border-b-2 transition-colors cursor-pointer ${
                 mode === 'register'
-                  ? 'border-[#7dcfff] text-[#7dcfff]'
-                  : 'border-transparent text-[#565f89] hover:text-[#c0caf5]'
+                  ? 'border-accent text-accent'
+                  : 'border-transparent text-ink-muted hover:text-ink'
               }`}
             >
               [2] регистрация
@@ -79,7 +79,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 
           <form onSubmit={handleSubmit} className="space-y-3">
             <div>
-              <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+              <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                 username
               </label>
               <input
@@ -95,8 +95,8 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
 
             {mode === 'register' && (
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
-                  display_name <span className="text-[#565f89]">(опционально)</span>
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
+                  display_name <span className="text-ink-muted">(опционально)</span>
                 </label>
                 <input
                   type="text"
@@ -109,7 +109,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             )}
 
             <div>
-              <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+              <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                 password
               </label>
               <input
@@ -124,7 +124,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
             </div>
 
             {error && (
-              <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-2 text-xs">
+              <div className="border border-danger/60 rounded-ctrl bg-danger/10 text-danger px-2.5 py-2 text-xs">
                 ! {error}
               </div>
             )}
@@ -143,7 +143,7 @@ export function AuthScreen({ onSuccess }: AuthScreenProps) {
           </form>
         </TuiPanel>
 
-        <div className="text-center text-[0.72rem] text-[#565f89]">
+        <div className="text-center text-[0.72rem] text-ink-muted">
           local docker instance · spring boot + postgresql + ollama vision
         </div>
       </div>

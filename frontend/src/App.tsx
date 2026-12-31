@@ -17,8 +17,9 @@ import { FiltersPanel, ShelvesList, STATUS_BADGE } from './components/ShelfSideb
 import { TelegramLinkModal } from './components/TelegramLinkModal';
 import { TuiPanel } from './components/TuiPanel';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
-import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
+import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UiTheme, UserProfile } from './types';
 import { useBackButtonClose } from './utils/backNavigation';
+import { applyTheme, clearCachedTheme, normalizeTheme } from './utils/theme';
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -52,6 +53,7 @@ export default function App() {
   const [mobileShelfDrawer, setMobileShelfDrawer] = useState<'shelves' | 'filters' | null>(null);
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
+  const [savingTheme, setSavingTheme] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -65,14 +67,25 @@ export default function App() {
       try {
         const profile = await api.me();
         setUser(profile);
+        applyTheme(profile.theme);
       } catch {
         setToken(null);
+        clearCachedTheme();
       } finally {
         setAuthChecked(true);
       }
     }
     void initAuth();
   }, []);
+
+  // Keep DOM theme in sync with authenticated user profile
+  useEffect(() => {
+    if (user) {
+      applyTheme(user.theme);
+    } else if (authChecked) {
+      clearCachedTheme();
+    }
+  }, [user, authChecked]);
 
   const loadCategories = useCallback(async () => {
     const cats = await api.listCategories();
@@ -274,11 +287,30 @@ export default function App() {
     await Promise.all([loadItems(), loadCategories()]);
   }
 
+  async function handleChangeTheme(nextTheme: UiTheme) {
+    if (!user || normalizeTheme(user.theme) === nextTheme || savingTheme) return;
+    const prevTheme = normalizeTheme(user.theme);
+    setSavingTheme(true);
+    setUser((prev) => (prev ? { ...prev, theme: nextTheme } : prev));
+    applyTheme(nextTheme);
+    try {
+      const updated = await api.updateTheme(nextTheme);
+      setUser(updated);
+      applyTheme(updated.theme);
+    } catch {
+      setUser((prev) => (prev ? { ...prev, theme: prevTheme } : prev));
+      applyTheme(prevTheme);
+    } finally {
+      setSavingTheme(false);
+    }
+  }
+
   function handleLogout() {
     setMobileUserMenuOpen(false);
     setMobileShelfDrawer(null);
     setMobileInspectorOpen(false);
     setToken(null);
+    clearCachedTheme();
     setUser(null);
     setActiveTab('shelf');
     setItems([]);
@@ -313,20 +345,27 @@ export default function App() {
 
   if (!authChecked) {
     return (
-      <div className="min-h-screen bg-[#0c0e14] flex items-center justify-center text-xs text-[#7dcfff]">
+      <div className="min-h-screen bg-canvas flex items-center justify-center text-xs text-accent">
         &gt;&gt; initializing justashelf...
       </div>
     );
   }
 
   if (!user) {
-    return <AuthScreen onSuccess={(u) => setUser(u)} />;
+    return (
+      <AuthScreen
+        onSuccess={(u) => {
+          applyTheme(u.theme);
+          setUser(u);
+        }}
+      />
+    );
   }
 
   return (
-    <div className="min-h-screen bg-[#0c0e14] text-[#c0caf5] flex flex-col">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col">
       {/* Top TUI Command Bar */}
-      <header className="border-b border-[#262b3d] bg-[#11131b] px-2 md:px-3 py-2 flex items-center justify-between gap-1.5 md:gap-2 md:flex-wrap sticky top-0 z-40">
+      <header className="border-b border-line bg-panel px-2 md:px-3 py-2 flex items-center justify-between gap-1.5 md:gap-2 md:flex-wrap sticky top-0 z-40">
         <div className="flex items-center gap-3 md:flex-wrap min-w-0">
           <button
             type="button"
@@ -334,7 +373,7 @@ export default function App() {
               setMobileUserMenuOpen(false);
               setActiveTab('shelf');
             }}
-            className="text-xs font-bold tracking-normal md:tracking-wider text-[#7dcfff] border border-[#7dcfff]/50 px-1.5 md:px-2 py-0.5 bg-[#7dcfff]/10 cursor-pointer shrink-0"
+            className="text-xs font-bold tracking-normal md:tracking-wider text-accent border border-accent/50 rounded-ctrl px-1.5 md:px-2 py-0.5 bg-accent/10 cursor-pointer shrink-0"
           >
             JUSTASHELF
           </button>
@@ -345,10 +384,10 @@ export default function App() {
               onClick={() => setActiveTab('shelf')}
               aria-current={activeTab === 'shelf' ? 'page' : undefined}
               title="Полка (1)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border rounded-ctrl cursor-pointer transition-colors ${
                 activeTab === 'shelf'
-                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+                  ? 'border-accent bg-accent/12 text-accent'
+                  : 'border-line text-ink-dim hover:text-ink hover:border-line-strong'
               }`}
             >
               <Library
@@ -366,10 +405,10 @@ export default function App() {
               }}
               aria-current={activeTab === 'friends' ? 'page' : undefined}
               title="Друзья (2)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border rounded-ctrl cursor-pointer transition-colors ${
                 activeTab === 'friends'
-                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+                  ? 'border-accent bg-accent/12 text-accent'
+                  : 'border-line text-ink-dim hover:text-ink hover:border-line-strong'
               }`}
             >
               <Users
@@ -379,7 +418,7 @@ export default function App() {
               />
               <span>друзья</span>
               {incomingFriendCount > 0 && (
-                <span className="text-[#f7768e] font-bold">({incomingFriendCount})</span>
+                <span className="text-danger font-bold">({incomingFriendCount})</span>
               )}
             </button>
             <button
@@ -387,10 +426,10 @@ export default function App() {
               onClick={() => setActiveTab('categories')}
               aria-current={activeTab === 'categories' ? 'page' : undefined}
               title="Категории (3)"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border rounded-ctrl cursor-pointer transition-colors ${
                 activeTab === 'categories'
-                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                  : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
+                  ? 'border-accent bg-accent/12 text-accent'
+                  : 'border-line text-ink-dim hover:text-ink hover:border-line-strong'
               }`}
             >
               <LayoutGrid
@@ -406,10 +445,10 @@ export default function App() {
                 onClick={() => setActiveTab('admin')}
                 aria-current={activeTab === 'admin' ? 'page' : undefined}
                 title="Админ (4)"
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border rounded-ctrl cursor-pointer transition-colors ${
                   activeTab === 'admin'
-                    ? 'border-[#bb9af7] bg-[#bb9af7]/15 text-[#bb9af7]'
-                    : 'border-[#262b3d] text-[#bb9af7]/80 hover:border-[#bb9af7]/60 hover:text-[#bb9af7]'
+                    ? 'border-admin bg-admin/15 text-admin'
+                    : 'border-line text-admin/80 hover:border-admin/60 hover:text-admin'
                 }`}
               >
                 <Shield
@@ -445,9 +484,11 @@ export default function App() {
             categoriesCount={categories.length}
             aiStatus={aiStatus}
             telegramStatus={telegramStatus}
+            savingTheme={savingTheme}
             onToggle={() => setMobileUserMenuOpen((v) => !v)}
             onClose={() => setMobileUserMenuOpen(false)}
             onOpenAvatar={() => setAvatarModalOpen(true)}
+            onChangeTheme={(nextTheme) => void handleChangeTheme(nextTheme)}
             onOpenCategories={() => handleMobileSelectTab('categories')}
             onOpenYtAuth={() => setYtAuthOpen(true)}
             onOpenTelegram={() => setTgModalOpen(true)}
@@ -470,10 +511,10 @@ export default function App() {
                   setMobileShelfDrawer('shelves');
                 }}
                 aria-expanded={mobileShelfDrawer === 'shelves'}
-                className={`px-2.5 py-2 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                className={`px-2.5 py-2 text-xs border rounded-ctrl flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                   selectedCategory || mobileShelfDrawer === 'shelves'
-                    ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                    : 'border-[#262b3d] bg-[#11131b] text-[#c0caf5] active:border-[#7dcfff]'
+                    ? 'border-accent bg-accent/12 text-accent'
+                    : 'border-line bg-panel text-ink active:border-accent'
                 }`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
@@ -486,12 +527,12 @@ export default function App() {
                     </>
                   ) : (
                     <>
-                      <Layers className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                      <Layers className="w-3.5 h-3.5 text-accent shrink-0" />
                       <span className="truncate">shelves</span>
                     </>
                   )}
                 </span>
-                <span className="text-[0.7rem] text-[#565f89] shrink-0">[{categories.length}]</span>
+                <span className="text-[0.7rem] text-ink-muted shrink-0">[{categories.length}]</span>
               </button>
 
               <button
@@ -501,19 +542,19 @@ export default function App() {
                   setMobileShelfDrawer('filters');
                 }}
                 aria-expanded={mobileShelfDrawer === 'filters'}
-                className={`px-2.5 py-2 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+                className={`px-2.5 py-2 text-xs border rounded-ctrl flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                   activeFilterCount > 0 || mobileShelfDrawer === 'filters'
-                    ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                    : 'border-[#262b3d] bg-[#11131b] text-[#c0caf5] active:border-[#7dcfff]'
+                    ? 'border-accent bg-accent/12 text-accent'
+                    : 'border-line bg-panel text-ink active:border-accent'
                 }`}
               >
                 <span className="flex items-center gap-1.5 min-w-0">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-accent shrink-0" />
                   <span className="truncate">filters</span>
                 </span>
                 <span
                   className={`text-[0.7rem] shrink-0 ${
-                    activeFilterCount > 0 ? 'text-[#7dcfff] font-bold' : 'text-[#565f89]'
+                    activeFilterCount > 0 ? 'text-accent font-bold' : 'text-ink-muted'
                   }`}
                 >
                   {activeFilterCount > 0 ? `[${activeFilterCount}]` : '[all]'}
@@ -564,7 +605,7 @@ export default function App() {
                 {/* Search bar */}
                 <div className="flex items-center gap-2 mb-3">
                   <div className="relative flex-1">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#565f89] text-xs select-none">
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-muted text-xs select-none">
                       /
                     </span>
                     <input
@@ -593,9 +634,9 @@ export default function App() {
                 </div>
 
                 {items.length === 0 && !loadingItems ? (
-                  <div className="border border-dashed border-[#262b3d] bg-[#0c0e14] py-12 px-4 text-center space-y-3">
-                    <div className="text-xs text-[#565f89]">
-                      Полка пуста. Нажмите <span className="text-[#7dcfff]">n</span> или кнопку ниже, чтобы добавить ссылку, скриншот или заметку.
+                  <div className="border border-dashed border-line rounded-card bg-canvas py-12 px-4 text-center space-y-3">
+                    <div className="text-xs text-ink-muted">
+                      Полка пуста. Нажмите <span className="text-accent">n</span> или кнопку ниже, чтобы добавить ссылку, скриншот или заметку.
                     </div>
                     <button
                       type="button"
@@ -624,16 +665,16 @@ export default function App() {
                               setMobileInspectorOpen(true);
                             }
                           }}
-                          className={`border p-2.5 cursor-pointer transition-colors flex gap-2.5 items-start ${
+                          className={`border rounded-card p-2.5 cursor-pointer transition-colors flex gap-2.5 items-start ${
                             active
-                              ? 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:border-[#7dcfff] lg:bg-[#161925]'
-                              : 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:hover:border-[#565f89]'
+                              ? 'border-line bg-canvas active:border-accent active:bg-elevated lg:border-accent lg:bg-elevated'
+                              : 'border-line bg-canvas active:border-accent active:bg-elevated lg:hover:border-line-strong'
                           }`}
                         >
                           {/* Selection caret (desktop keyboard navigation only) */}
                           <span
                             className={`hidden lg:inline text-xs pt-0.5 select-none ${
-                              active ? 'text-[#7dcfff]' : 'text-transparent'
+                              active ? 'text-accent' : 'text-transparent'
                             }`}
                           >
                             ▸
@@ -645,7 +686,7 @@ export default function App() {
                               <img
                                 src={item.imageUrl}
                                 alt=""
-                                className="w-12 h-12 object-cover border border-[#262b3d] bg-[#090b10]"
+                                className="w-12 h-12 object-cover border border-line rounded-chip bg-deep"
                               />
                               <button
                                 type="button"
@@ -669,8 +710,7 @@ export default function App() {
                                   {item.categoryIcon} {item.categorySlug}
                                 </span>
                                 <span
-                                  className="shrink-0"
-                                  style={{ color: item.isPrivate ? '#f7768e' : '#565f89' }}
+                                  className={`shrink-0 ${item.isPrivate ? 'text-danger' : 'text-ink-muted'}`}
                                 >
                                   {item.isPrivate ? '[LOCK]' : '[PUB]'}
                                 </span>
@@ -691,12 +731,12 @@ export default function App() {
                               )}
                             </div>
 
-                            <div className="text-xs font-semibold text-[#c0caf5] truncate">
+                            <div className="text-xs font-semibold text-ink truncate">
                               {item.title}
                             </div>
 
                             {metaSnippet && (
-                              <div className="text-[0.72rem] text-[#7982a9] truncate">
+                              <div className="text-[0.72rem] text-ink-dim truncate">
                                 {metaSnippet}
                               </div>
                             )}
@@ -704,7 +744,7 @@ export default function App() {
                             {item.tags.length > 0 && (
                               <div className="flex flex-wrap gap-1 pt-0.5">
                                 {item.tags.slice(0, 4).map((t) => (
-                                  <span key={t} className="text-[0.68rem] text-[#565f89]">
+                                  <span key={t} className="text-[0.68rem] text-ink-muted">
                                     #{t}
                                   </span>
                                 ))}
@@ -857,18 +897,22 @@ export default function App() {
       </main>
 
       {/* Bottom TUI Status Footer (desktop only) */}
-      <footer className="hidden md:flex border-t border-[#262b3d] bg-[#11131b] px-3 py-1.5 text-[0.72rem] text-[#565f89] flex-wrap items-center justify-between gap-2">
+      <footer className="hidden md:flex border-t border-line bg-panel px-3 py-1.5 text-[0.72rem] text-ink-muted flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3 flex-wrap">
-          <span><b className="text-[#7982a9]">↑↓/jk</b>:объекты</span>
-          <span><b className="text-[#7982a9]">←→/hl</b>:полки</span>
-          <span><b className="text-[#7982a9]">Space</b>:статус</span>
-          <span><b className="text-[#7982a9]">e/↵</b>:edit</span>
-          <span><b className="text-[#7982a9]">n</b>:add</span>
-          <span><b className="text-[#7982a9]">/</b>:search</span>
-          <span><b className="text-[#7982a9]">{user.isAdmin ? '1-4' : '1-3'}</b>:tabs</span>
-          <span><b className="text-[#7982a9]">?</b>:help</span>
+          <span><b className="text-ink-dim">↑↓/jk</b>:объекты</span>
+          <span><b className="text-ink-dim">←→/hl</b>:полки</span>
+          <span><b className="text-ink-dim">Space</b>:статус</span>
+          <span><b className="text-ink-dim">e/↵</b>:edit</span>
+          <span><b className="text-ink-dim">n</b>:add</span>
+          <span><b className="text-ink-dim">/</b>:search</span>
+          <span><b className="text-ink-dim">{user.isAdmin ? '1-4' : '1-3'}</b>:tabs</span>
+          <span><b className="text-ink-dim">?</b>:help</span>
         </div>
-        <div>justashelf // system24 tui</div>
+        <div>
+          {normalizeTheme(user.theme) === 'modern'
+            ? 'justashelf // dark gray'
+            : 'justashelf // system24 tui'}
+        </div>
       </footer>
 
       {/* Fixed Mobile Bottom Navigation */}

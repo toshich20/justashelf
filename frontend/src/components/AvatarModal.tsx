@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { Trash2, Upload } from 'lucide-react';
+import { Check, Trash2, Upload } from 'lucide-react';
 import { api } from '../api';
-import type { UserProfile } from '../types';
+import type { UiTheme, UserProfile } from '../types';
+import { applyTheme, normalizeTheme } from '../utils/theme';
 import { TuiPanel } from './TuiPanel';
 import { UserAvatar } from './UserAvatar';
 
@@ -11,12 +12,32 @@ interface AvatarModalProps {
   onClose: () => void;
 }
 
+const THEME_OPTIONS: {
+  id: UiTheme;
+  label: string;
+  subtitle: string;
+}[] = [
+  {
+    id: 'tui',
+    label: 'TUI (System24)',
+    subtitle: 'По умолчанию · терминальные рамки',
+  },
+  {
+    id: 'modern',
+    label: 'Тёмно-серая',
+    subtitle: 'Строгий стиль · со скруглениями',
+  },
+];
+
 export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
   const [busy, setBusy] = useState(false);
+  const [themeBusy, setThemeBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const currentTheme = normalizeTheme(user.theme);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -84,24 +105,47 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
     }
   }
 
+  async function handleSelectTheme(nextTheme: UiTheme) {
+    if (nextTheme === currentTheme || themeBusy) return;
+    setThemeBusy(true);
+    setError('');
+    setNotice('');
+    applyTheme(nextTheme);
+    try {
+      const updated = await api.updateTheme(nextTheme);
+      onUpdated(updated);
+      setNotice(
+        nextTheme === 'modern'
+          ? 'Включена строгая тёмно-серая тема'
+          : 'Включена классическая TUI тема'
+      );
+    } catch (err) {
+      applyTheme(currentTheme);
+      setError(err instanceof Error ? err.message : 'Не удалось сохранить тему оформления');
+    } finally {
+      setThemeBusy(false);
+    }
+  }
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
-      <div className="w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-md my-auto" onClick={(e) => e.stopPropagation()}>
         <TuiPanel
           title={`profile :: @${user.username}`}
           rightLabel={
             <button
               type="button"
               onClick={onClose}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer"
+              className="text-ink-muted hover:text-danger cursor-pointer"
             >
               [Esc ×]
             </button>
           }
           active
+          bodyClassName="max-h-[82dvh] overflow-y-auto"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-4">
@@ -110,15 +154,15 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                 displayName={user.displayName}
                 avatarUrl={user.avatarUrl}
                 size="lg"
-                className="border-[#7dcfff]/50"
+                className="border-accent/50"
               />
               <div className="min-w-0 flex-1 space-y-1">
-                <div className="text-sm font-bold text-[#c0caf5] truncate">
+                <div className="text-sm font-bold text-ink truncate">
                   {user.displayName || user.username}
                 </div>
-                <div className="text-xs text-[#73daca] truncate">@{user.username}</div>
-                <div className="text-[0.72rem] text-[#565f89]">
-                  Аватарка отображается в квадратной рамочке рядом с вашим именем в шапке и у друзей.
+                <div className="text-xs text-teal truncate">@{user.username}</div>
+                <div className="text-[0.72rem] text-ink-muted">
+                  Аватарка отображается рядом с вашим именем в шапке и у друзей.
                 </div>
               </div>
             </div>
@@ -136,10 +180,10 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                 if (f) void handleUpload(f);
               }}
               onClick={() => !busy && fileInputRef.current?.click()}
-              className={`border border-dashed p-4 text-center cursor-pointer transition-colors ${
+              className={`border border-dashed rounded-card p-3.5 text-center cursor-pointer transition-colors ${
                 dragOver
-                  ? 'border-[#7dcfff] bg-[#7dcfff]/10'
-                  : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#7dcfff]'
+                  ? 'border-accent bg-accent/10'
+                  : 'border-line bg-canvas hover:border-accent'
               }`}
             >
               <input
@@ -153,29 +197,162 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                   e.target.value = '';
                 }}
               />
-              <div className="flex flex-col items-center gap-1.5 text-xs text-[#7982a9]">
-                <Upload className="w-5 h-5 text-[#7dcfff]" />
+              <div className="flex flex-col items-center gap-1 text-xs text-ink-dim">
+                <Upload className="w-4 h-4 text-accent" />
                 <span>
                   {busy
                     ? 'Загрузка...'
                     : 'Нажмите, перетащите файл или вставьте через Ctrl+V'}
                 </span>
-                <span className="text-[0.68rem] text-[#565f89]">PNG, JPG, WEBP, GIF</span>
+                <span className="text-[0.68rem] text-ink-muted">PNG, JPG, WEBP, GIF</span>
+              </div>
+            </div>
+
+            {/* Interface Theme Selector */}
+            <div className="pt-3 border-t border-line space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[0.72rem] uppercase tracking-wider text-ink-dim font-medium">
+                  тема интерфейса
+                </span>
+                <span className="text-[0.68rem] text-ink-muted">сохраняется в профиле</span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                {THEME_OPTIONS.map((opt) => {
+                  const selected = currentTheme === opt.id;
+                  const isModernPreview = opt.id === 'modern';
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      disabled={themeBusy}
+                      aria-pressed={selected}
+                      onClick={() => void handleSelectTheme(opt.id)}
+                      className={`text-left border rounded-card p-2.5 space-y-2 cursor-pointer transition-colors ${
+                        selected
+                          ? 'border-accent bg-accent/10'
+                          : 'border-line bg-canvas hover:border-line-strong'
+                      }`}
+                    >
+                      {/* Mini visual preview of theme */}
+                      {isModernPreview ? (
+                        <div
+                          className="theme-preview-rounded p-1.5 border"
+                          style={{
+                            backgroundColor: '#111214',
+                            borderColor: '#30343d',
+                          }}
+                        >
+                          <div
+                            className="theme-preview-rounded-sm border overflow-hidden"
+                            style={{
+                              backgroundColor: '#1a1b1f',
+                              borderColor: '#474d5a',
+                            }}
+                          >
+                            <div
+                              className="px-1.5 py-0.5 flex items-center justify-between border-b"
+                              style={{
+                                backgroundColor: '#1f2126',
+                                borderColor: '#30343d',
+                              }}
+                            >
+                              <span
+                                className="inline-block w-7 h-1.5 theme-preview-rounded-sm"
+                                style={{ backgroundColor: '#eceef2', opacity: 0.75 }}
+                              />
+                              <span
+                                className="inline-block w-3 h-1.5 theme-preview-rounded-sm"
+                                style={{ backgroundColor: '#7ca7db' }}
+                              />
+                            </div>
+                            <div className="p-1.5 space-y-1">
+                              <div
+                                className="h-2 w-full theme-preview-rounded-sm border"
+                                style={{
+                                  backgroundColor: '#23262c',
+                                  borderColor: '#30343d',
+                                }}
+                              />
+                              <div
+                                className="h-2 w-2/3 theme-preview-rounded-sm"
+                                style={{ backgroundColor: '#2c3038' }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          className="theme-preview-sharp p-1.5 border"
+                          style={{
+                            backgroundColor: '#0c0e14',
+                            borderColor: '#262b3d',
+                          }}
+                        >
+                          <div
+                            className="relative border mt-1 pt-2 px-1.5 pb-1.5 space-y-1"
+                            style={{
+                              backgroundColor: '#11131b',
+                              borderColor: '#7dcfff',
+                            }}
+                          >
+                            <span
+                              className="absolute -top-1.5 left-1.5 px-1 text-[7px] leading-none font-mono uppercase"
+                              style={{
+                                backgroundColor: '#11131b',
+                                color: '#7dcfff',
+                              }}
+                            >
+                              tui
+                            </span>
+                            <div
+                              className="h-2 w-full border"
+                              style={{
+                                backgroundColor: '#161925',
+                                borderColor: '#262b3d',
+                              }}
+                            />
+                            <div
+                              className="h-2 w-2/3"
+                              style={{ backgroundColor: '#1b2030' }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="space-y-0.5">
+                        <div className="flex items-center justify-between gap-1">
+                          <span
+                            className={`text-xs font-semibold truncate ${
+                              selected ? 'text-accent' : 'text-ink'
+                            }`}
+                          >
+                            {opt.label}
+                          </span>
+                          {selected && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
+                        </div>
+                        <div className="text-[0.65rem] text-ink-muted leading-tight">
+                          {opt.subtitle}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
             {notice && (
-              <div className="border border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] px-2.5 py-1.5 text-xs">
+              <div className="border border-ok/50 rounded-ctrl bg-ok/10 text-ok px-2.5 py-1.5 text-xs">
                 ✓ {notice}
               </div>
             )}
             {error && (
-              <div className="border border-[#f7768e]/50 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-1.5 text-xs">
+              <div className="border border-danger/50 rounded-ctrl bg-danger/10 text-danger px-2.5 py-1.5 text-xs">
                 ! {error}
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#262b3d]">
+            <div className="flex items-center justify-between pt-2 border-t border-line">
               {user.avatarUrl ? (
                 <button
                   type="button"

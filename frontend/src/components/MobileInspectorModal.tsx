@@ -92,7 +92,7 @@ export function MobileInspectorModal({
         className="w-full max-w-lg max-h-full flex flex-col gap-2"
       >
         {notice && (
-          <div className="border border-[#9ece6a]/60 bg-[#11131b] text-[#9ece6a] px-3 py-2 text-xs shrink-0">
+          <div className="border border-ok/60 rounded-ctrl bg-panel text-ok px-3 py-2 text-xs shrink-0">
             ✓ {notice}
           </div>
         )}

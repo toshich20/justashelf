@@ -14,8 +14,8 @@ interface AddEditModalProps {
 }
 
 const STATUSES: { value: ItemStatus; label: string; color: string }[] = [
-  { value: 'SAVED', label: '[saved]', color: '#7dcfff' },
-  { value: 'ARCHIVED', label: '[archived]', color: '#565f89' },
+  { value: 'SAVED', label: '[saved]', color: 'var(--accent-primary)' },
+  { value: 'ARCHIVED', label: '[archived]', color: 'var(--text-muted)' },
 ];
 
 export function AddEditModal({
@@ -374,7 +374,7 @@ export function AddEditModal({
             <button
               type="button"
               onClick={onClose}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer"
+              className="text-ink-muted hover:text-danger cursor-pointer"
             >
               [Esc ×]
             </button>
@@ -385,7 +385,7 @@ export function AddEditModal({
           {step === 'input' ? (
             <div className="space-y-4">
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1.5">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1.5">
                   ссылка, заметка или описание
                 </label>
                 <textarea
@@ -400,8 +400,8 @@ export function AddEditModal({
 
               {/* Image Dropzone + Clipboard Paste */}
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1.5">
-                  скриншот / фото <span className="text-[#565f89]">(drag-and-drop или Ctrl+V)</span>
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1.5">
+                  скриншот / фото <span className="text-ink-muted">(drag-and-drop или Ctrl+V)</span>
                 </label>
                 <div
                   onDragOver={(e) => {
@@ -416,10 +416,10 @@ export function AddEditModal({
                     if (file && file.type.startsWith('image/')) attachFile(file);
                   }}
                   onClick={() => fileInputRef.current?.click()}
-                  className={`border border-dashed p-4 text-center cursor-pointer transition-colors ${
+                  className={`border border-dashed rounded-card p-4 text-center cursor-pointer transition-colors ${
                     dragOver
-                      ? 'border-[#7dcfff] bg-[#7dcfff]/10'
-                      : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                      ? 'border-accent bg-accent/10'
+                      : 'border-line bg-canvas hover:border-line-strong'
                   }`}
                 >
                   <input
@@ -437,11 +437,11 @@ export function AddEditModal({
                       <img
                         src={previewUrl}
                         alt="preview"
-                        className="w-20 h-20 object-cover border border-[#262b3d] shrink-0"
+                        className="w-20 h-20 object-cover border border-line rounded-chip shrink-0"
                       />
                       <div className="flex-1 min-w-0">
-                        <div className="text-xs text-[#73daca] truncate">{selectedFile?.name}</div>
-                        <div className="text-[0.72rem] text-[#565f89]">
+                        <div className="text-xs text-teal truncate">{selectedFile?.name}</div>
+                        <div className="text-[0.72rem] text-ink-muted">
                           {selectedFile ? `${Math.round(selectedFile.size / 1024)} KB` : ''} · готов к Vision-анализу
                         </div>
                         <button
@@ -451,15 +451,15 @@ export function AddEditModal({
                             setSelectedFile(null);
                             setPreviewUrl(null);
                           }}
-                          className="text-[0.72rem] text-[#f7768e] hover:underline mt-1 cursor-pointer"
+                          className="text-[0.72rem] text-danger hover:underline mt-1 cursor-pointer"
                         >
                           [убрать изображение]
                         </button>
                       </div>
                     </div>
                   ) : (
-                    <div className="text-xs text-[#565f89] py-2">
-                      ┌─ перетащите скриншот сюда, нажмите для выбора или вставьте <span className="text-[#7dcfff]">Ctrl+V</span> ─┐
+                    <div className="text-xs text-ink-muted py-2">
+                      ┌─ перетащите скриншот сюда, нажмите для выбора или вставьте <span className="text-accent">Ctrl+V</span> ─┐
                     </div>
                   )}
                 </div>
@@ -467,7 +467,7 @@ export function AddEditModal({
 
               {/* Optional Category Hint */}
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[0.72rem] uppercase text-[#7982a9]">полка:</span>
+                <span className="text-[0.72rem] uppercase text-ink-dim">полка:</span>
                 <select
                   value={hintCategoryId}
                   onChange={(e) => setHintCategoryId(e.target.value ? Number(e.target.value) : '')}
@@ -483,11 +483,11 @@ export function AddEditModal({
               </div>
 
               {analyzing && (
-                <div className="border border-[#7dcfff]/50 bg-[#7dcfff]/5 p-3 text-xs space-y-1">
-                  <div className="text-[#7dcfff] animate-pulse">
+                <div className="border border-accent/50 rounded-card bg-accent/5 p-3 text-xs space-y-1">
+                  <div className="text-accent animate-pulse">
                     &gt; AI-пайплайн анализирует входные данные...
                   </div>
-                  <div className="text-[#565f89] text-[0.72rem]">
+                  <div className="text-ink-muted text-[0.72rem]">
                     {selectedFile
                       ? '  ├─ Vision-распознавание скриншота...'
                       : '  ├─ OpenGraph / YouTube / веб-обогащение + классификация...'}
@@ -496,17 +496,17 @@ export function AddEditModal({
               )}
 
               {error && (
-                <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-2 text-xs">
+                <div className="border border-danger/60 rounded-ctrl bg-danger/10 text-danger px-2.5 py-2 text-xs">
                   ! {error}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#262b3d]">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
                 <button
                   type="button"
                   disabled={analyzing || uploadingCover}
                   onClick={handleSkipToManual}
-                  className="tui-btn text-[#7982a9]"
+                  className="tui-btn text-ink-dim"
                 >
                   [заполнить вручную →]
                 </button>
@@ -528,10 +528,10 @@ export function AddEditModal({
           ) : (
             <div className="space-y-4">
               {/* AI pipeline note + full card re-analyze action */}
-              <div className="border border-[#262b3d] bg-[#0c0e14] px-2.5 py-2 text-[0.72rem] flex flex-wrap items-start justify-between gap-2">
+              <div className="border border-line rounded-card bg-canvas px-2.5 py-2 text-[0.72rem] flex flex-wrap items-start justify-between gap-2">
                 <div className="space-y-1 flex-1 min-w-[200px]">
                   {reanalyzing ? (
-                    <div className="text-[#7dcfff] animate-pulse flex items-center gap-1.5">
+                    <div className="text-accent animate-pulse flex items-center gap-1.5">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                       <span>
                         Перезапуск AI-пайплайна для полки «{activeCategory?.name || '...'}»...
@@ -539,9 +539,9 @@ export function AddEditModal({
                     </div>
                   ) : aiNote ? (
                     <>
-                      <div className="text-[#73daca]">✓ {aiNote}</div>
+                      <div className="text-teal">✓ {aiNote}</div>
                       {pipelineSteps.length > 0 && (
-                        <div className="text-[#565f89] space-y-0.5">
+                        <div className="text-ink-muted space-y-0.5">
                           {pipelineSteps.map((s, idx) => (
                             <div key={idx}>  · {s}</div>
                           ))}
@@ -549,7 +549,7 @@ export function AddEditModal({
                       )}
                     </>
                   ) : (
-                    <div className="text-[#565f89]">
+                    <div className="text-ink-muted">
                       Заметили неточность или галлюцинацию? Прогоните карточку через AI повторно.
                     </div>
                   )}
@@ -559,7 +559,7 @@ export function AddEditModal({
                   disabled={reanalyzing || saving}
                   onClick={() => void handleReanalyzeCard()}
                   title="Прогнать всю карточку через AI-пайплайн заново"
-                  className="tui-btn py-1 px-2 text-[0.72rem] text-[#7dcfff] border-[#7dcfff]/40 shrink-0"
+                  className="tui-btn py-1 px-2 text-[0.72rem] text-accent border-accent/40 shrink-0"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${reanalyzing ? 'animate-spin' : ''}`} />
                   <span>{reanalyzing ? 'анализ...' : 'прогнать AI'}</span>
@@ -569,7 +569,7 @@ export function AddEditModal({
               {/* Category & Status Row */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                  <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                     категория (полка)
                   </label>
                   <select
@@ -587,7 +587,7 @@ export function AddEditModal({
                 </div>
 
                 <div>
-                  <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                  <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                     статус
                   </label>
                   <div className="grid grid-cols-2 gap-1">
@@ -597,11 +597,14 @@ export function AddEditModal({
                         type="button"
                         onClick={() => setStatus(s.value)}
                         style={{
-                          borderColor: status === s.value ? s.color : '#262b3d',
-                          color: status === s.value ? s.color : '#565f89',
-                          backgroundColor: status === s.value ? `${s.color}18` : '#0c0e14',
+                          borderColor: status === s.value ? s.color : 'var(--border-dim)',
+                          color: status === s.value ? s.color : 'var(--text-muted)',
+                          backgroundColor:
+                            status === s.value
+                              ? `color-mix(in srgb, ${s.color} 14%, transparent)`
+                              : 'var(--bg-canvas)',
                         }}
-                        className="border py-1.5 text-[0.72rem] cursor-pointer transition-colors"
+                        className="border rounded-ctrl py-1.5 text-[0.72rem] cursor-pointer transition-colors"
                       >
                         {s.label}
                       </button>
@@ -614,7 +617,7 @@ export function AddEditModal({
               <div className="flex gap-3 items-start">
                 <div className="flex-1 space-y-3">
                   <div>
-                    <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                    <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                       название *
                     </label>
                     <input
@@ -627,7 +630,7 @@ export function AddEditModal({
                     />
                   </div>
                   <div>
-                    <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                    <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                       исходная ссылка (source_url)
                     </label>
                     <input
@@ -642,13 +645,13 @@ export function AddEditModal({
 
                 {/* Cover thumbnail box + Refresh photo button */}
                 <div className="w-24 shrink-0">
-                  <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                  <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                     обложка
                   </label>
                   <div
                     onClick={() => coverInputRef.current?.click()}
                     title="Кликните для выбора файла или нажмите Ctrl+V, чтобы вставить фото из буфера"
-                    className="w-24 h-24 border border-[#262b3d] bg-[#0c0e14] flex items-center justify-center cursor-pointer hover:border-[#7dcfff] overflow-hidden relative group"
+                    className="w-24 h-24 border border-line rounded-card bg-canvas flex items-center justify-center cursor-pointer hover:border-accent overflow-hidden relative group"
                   >
                     <input
                       ref={coverInputRef}
@@ -663,13 +666,13 @@ export function AddEditModal({
                     {imageUrl ? (
                       <img src={imageUrl} alt="cover" className="w-full h-full object-cover" />
                     ) : (
-                      <span className="text-[0.68rem] text-[#565f89] text-center px-1 leading-tight">
+                      <span className="text-[0.68rem] text-ink-muted text-center px-1 leading-tight">
                         {uploadingCover ? '...' : '[+ фото / Ctrl+V]'}
                       </span>
                     )}
                     {(refreshingImage || uploadingCover) && (
                       <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                        <RefreshCw className="w-5 h-5 text-[#7dcfff] animate-spin" />
+                        <RefreshCw className="w-5 h-5 text-accent animate-spin" />
                       </div>
                     )}
                   </div>
@@ -680,7 +683,7 @@ export function AddEditModal({
                       onClick={handleRefreshImage}
                       title="Найти другую фотографию"
                       aria-label="Найти другую фотографию"
-                      className="tui-btn w-9 h-9 p-0 text-[#7dcfff]"
+                      className="tui-btn w-9 h-9 p-0 text-accent"
                     >
                       <RefreshCw strokeWidth={2.2} className={`w-5 h-5 shrink-0 ${refreshingImage ? 'animate-spin' : ''}`} />
                     </button>
@@ -700,7 +703,7 @@ export function AddEditModal({
                     )}
                   </div>
                   {imageSourceHint && (
-                    <div className="text-[0.62rem] text-[#565f89] truncate mt-0.5" title={imageSourceHint}>
+                    <div className="text-[0.62rem] text-ink-muted truncate mt-0.5" title={imageSourceHint}>
                       {imageSourceHint}
                     </div>
                   )}
@@ -709,7 +712,7 @@ export function AddEditModal({
 
               {/* Summary */}
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                   описание (summary)
                 </label>
                 <textarea
@@ -723,12 +726,12 @@ export function AddEditModal({
 
               {/* Dynamic Field Schema Panel */}
               {activeCategory && activeCategory.fieldSchema.length > 0 && (
-                <div className="border border-[#262b3d] bg-[#0c0e14]/70 p-3 space-y-2.5">
+                <div className="border border-line rounded-card bg-canvas/70 p-3 space-y-2.5">
                   <div className="text-[0.72rem] uppercase tracking-wider flex items-center justify-between">
                     <span style={{ color: activeCategory.accentColor }}>
                       {activeCategory.icon} поля категории «{activeCategory.name}»
                     </span>
-                    <span className="text-[#565f89]">field_schema</span>
+                    <span className="text-ink-muted">field_schema</span>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {activeCategory.fieldSchema.map((field) => {
@@ -736,9 +739,9 @@ export function AddEditModal({
                       const isWide = field.type === 'list' || field.type === 'url';
                       return (
                         <div key={field.key} className={isWide ? 'sm:col-span-2' : ''}>
-                          <label className="block text-[0.72rem] text-[#7982a9] mb-1">
+                          <label className="block text-[0.72rem] text-ink-dim mb-1">
                             {field.label}{' '}
-                            <span className="text-[#565f89]">
+                            <span className="text-ink-muted">
                               [{field.type}]
                               {field.required ? ' *' : ''}
                             </span>
@@ -762,7 +765,7 @@ export function AddEditModal({
                               type="button"
                               onClick={() => updateMetaField(field, !Boolean(val))}
                               className={`tui-btn text-xs ${
-                                val ? 'tui-btn-success' : 'text-[#565f89]'
+                                val ? 'tui-btn-success' : 'text-ink-muted'
                               }`}
                             >
                               {val ? '[● ДА]' : '[○ НЕТ]'}
@@ -785,8 +788,8 @@ export function AddEditModal({
 
               {/* Tags */}
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
-                  теги <span className="text-[#565f89]">(через запятую)</span>
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
+                  теги <span className="text-ink-muted">(через запятую)</span>
                 </label>
                 <input
                   type="text"
@@ -798,20 +801,20 @@ export function AddEditModal({
               </div>
 
               {error && (
-                <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-2 text-xs">
+                <div className="border border-danger/60 rounded-ctrl bg-danger/10 text-danger px-2.5 py-2 text-xs">
                   ! {error}
                 </div>
               )}
 
               {/* Explicit Privacy Toggle at Bottom + Save Actions */}
-              <div className="pt-3 border-t border-[#262b3d] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="pt-3 border-t border-line flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setIsPrivate((v) => !v)}
-                  className={`flex items-center gap-2.5 px-3 py-2 border text-xs cursor-pointer transition-colors ${
+                  className={`flex items-center gap-2.5 px-3 py-2 border rounded-ctrl text-xs cursor-pointer transition-colors ${
                     isPrivate
-                      ? 'border-[#f7768e] bg-[#f7768e]/12 text-[#f7768e]'
-                      : 'border-[#73daca]/60 bg-[#73daca]/10 text-[#73daca]'
+                      ? 'border-danger bg-danger/12 text-danger'
+                      : 'border-teal/60 bg-teal/10 text-teal'
                   }`}
                 >
                   <span className="font-bold">
@@ -827,7 +830,7 @@ export function AddEditModal({
                     <button
                       type="button"
                       onClick={() => setStep('input')}
-                      className="tui-btn text-[#7982a9]"
+                      className="tui-btn text-ink-dim"
                     >
                       [← назад]
                     </button>

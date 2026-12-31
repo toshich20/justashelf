@@ -35,7 +35,9 @@ export function UserAvatar({
 
   return (
     <div
-      className={`border border-[#262b3d] bg-[#0c0e14] overflow-hidden shrink-0 inline-flex items-center justify-center select-none ${SIZE_CLASSES[size]} ${className}`}
+      className={`border border-line bg-canvas overflow-hidden shrink-0 inline-flex items-center justify-center select-none ${
+        size === 'lg' ? 'rounded-panel' : 'rounded-chip'
+      } ${SIZE_CLASSES[size]} ${className}`}
     >
       {avatarUrl ? (
         <img

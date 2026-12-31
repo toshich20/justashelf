@@ -1,12 +1,14 @@
 export type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
 export type ItemStatus = 'SAVED' | 'ARCHIVED';
 export type FieldType = 'string' | 'number' | 'url' | 'list' | 'boolean';
+export type UiTheme = 'tui' | 'modern';
 
 export interface UserProfile {
   id: number;
   username: string;
   displayName: string;
   avatarUrl?: string | null;
+  theme: UiTheme;
   createdAt: string;
   isAdmin: boolean;
 }

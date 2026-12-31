@@ -120,7 +120,7 @@ export function TelegramLinkModal({ status, onUpdated, onClose }: TelegramLinkMo
             <button
               type="button"
               onClick={onClose}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer"
+              className="text-ink-muted hover:text-danger cursor-pointer"
             >
               [Esc ×]
             </button>
@@ -129,9 +129,9 @@ export function TelegramLinkModal({ status, onUpdated, onClose }: TelegramLinkMo
         >
           <div className="space-y-4 text-xs">
             {/* Status header */}
-            <div className="border border-[#262b3d] bg-[#0c0e14] px-3 py-2 flex items-center justify-between gap-2">
-              <span className="text-[#7982a9]">Статус Telegram:</span>
-              <span className={status.linked ? 'text-[#9ece6a] font-semibold' : 'text-[#e0af68]'}>
+            <div className="border border-line rounded-ctrl bg-canvas px-3 py-2 flex items-center justify-between gap-2">
+              <span className="text-ink-dim">Статус Telegram:</span>
+              <span className={status.linked ? 'text-ok font-semibold' : 'text-warn'}>
                 {status.linked
                   ? `● авторизован (${status.telegramUsername ? '@' + status.telegramUsername : 'ID ' + status.telegramUserId})`
                   : '○ не привязан'}
@@ -139,19 +139,19 @@ export function TelegramLinkModal({ status, onUpdated, onClose }: TelegramLinkMo
             </div>
 
             {!status.botConfigured && (
-              <div className="border border-[#e0af68]/60 bg-[#e0af68]/10 text-[#e0af68] px-3 py-2.5 text-[0.72rem] space-y-1">
+              <div className="border border-warn/60 rounded-ctrl bg-warn/10 text-warn px-3 py-2.5 text-[0.72rem] space-y-1">
                 <div className="font-semibold">⚠ Токен бота пока не задан на сервере</div>
-                <div className="text-[#c0caf5]">
-                  Добавьте <code className="text-[#7dcfff]">TELEGRAM_BOT_TOKEN=...</code> в файл <code>.env</code> стека и перезапустите <code>justashelf-backend</code>. Код уже можно генерировать и проверять.
+                <div className="text-ink">
+                  Добавьте <code className="text-accent">TELEGRAM_BOT_TOKEN=...</code> в файл <code>.env</code> стека и перезапустите <code>justashelf-backend</code>. Код уже можно генерировать и проверять.
                 </div>
               </div>
             )}
 
             {/* Warning when already linked */}
             {status.linked && (
-              <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 text-[#f7768e] px-3 py-2.5 space-y-1">
+              <div className="border border-danger/60 rounded-ctrl bg-danger/10 text-danger px-3 py-2.5 space-y-1">
                 <div className="font-semibold">⚠ Внимание</div>
-                <div className="text-[0.72rem] text-[#c0caf5]">
+                <div className="text-[0.72rem] text-ink">
                   К вашему аккаунту уже привязан Telegram (
                   <b>{status.telegramUsername ? '@' + status.telegramUsername : 'ID ' + status.telegramUserId}</b>
                   ). Привязка другого Telegram ID сделает предыдущую привязку недействительной.
@@ -161,25 +161,25 @@ export function TelegramLinkModal({ status, onUpdated, onClose }: TelegramLinkMo
 
             {/* Generated One-Time Code Display */}
             {generated && (
-              <div className="border border-[#7dcfff] bg-[#0c0e14] p-4 text-center space-y-3">
-                <div className="text-[0.72rem] uppercase text-[#7982a9]">
+              <div className="border border-accent rounded-card bg-canvas p-4 text-center space-y-3">
+                <div className="text-[0.72rem] uppercase text-ink-dim">
                   одноразовый код привязки (действует 15 мин)
                 </div>
 
-                <div className="text-2xl font-bold tracking-[0.35em] text-[#7dcfff] select-all py-1">
+                <div className="text-2xl font-bold tracking-[0.35em] text-accent select-all py-1">
                   {generated.code}
                 </div>
 
-                <div className="text-[0.72rem] text-[#7982a9]">
+                <div className="text-[0.72rem] text-ink-dim">
                   {secondsLeft > 0 ? (
                     <>
                       Истекает через:{' '}
-                      <span className={secondsLeft < 120 ? 'text-[#f7768e] font-semibold' : 'text-[#9ece6a] font-semibold'}>
+                      <span className={secondsLeft < 120 ? 'text-danger font-semibold' : 'text-ok font-semibold'}>
                         {formatTimer(secondsLeft)}
                       </span>
                     </>
                   ) : (
-                    <span className="text-[#f7768e]">Код истёк — сгенерируйте новый</span>
+                    <span className="text-danger">Код истёк — сгенерируйте новый</span>
                   )}
                 </div>
 
@@ -203,24 +203,24 @@ export function TelegramLinkModal({ status, onUpdated, onClose }: TelegramLinkMo
                   )}
                 </div>
 
-                <div className="text-[0.72rem] text-[#565f89] pt-1">
+                <div className="text-[0.72rem] text-ink-muted pt-1">
                   Откройте бота в Telegram, нажмите Start и отправьте этот код (или нажмите кнопку выше).
                 </div>
               </div>
             )}
 
             {notice && (
-              <div className="border border-[#9ece6a]/60 bg-[#9ece6a]/10 text-[#9ece6a] px-3 py-2">
+              <div className="border border-ok/60 rounded-ctrl bg-ok/10 text-ok px-3 py-2">
                 ✓ {notice}
               </div>
             )}
             {error && (
-              <div className="border border-[#f7768e]/60 bg-[#f7768e]/10 text-[#f7768e] px-3 py-2">
+              <div className="border border-danger/60 rounded-ctrl bg-danger/10 text-danger px-3 py-2">
                 ! {error}
               </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#262b3d]">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-line">
               {status.linked ? (
                 <button
                   type="button"

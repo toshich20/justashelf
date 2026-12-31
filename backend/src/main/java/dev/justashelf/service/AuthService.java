@@ -89,6 +89,16 @@ public class AuthService {
         return toProfile(user);
     }
 
+    @Transactional
+    public UserProfile updateTheme(Long userId, String theme) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
+        String normalized = "modern".equalsIgnoreCase(theme) ? "modern" : "tui";
+        user.setTheme(normalized);
+        user = userRepository.save(user);
+        return toProfile(user);
+    }
+
     public boolean isAdmin(Long userId) {
         if (userId == null) return false;
         return userRepository.findFirstByOrderByIdAsc()
@@ -102,6 +112,7 @@ public class AuthService {
             user.getUsername(),
             user.getDisplayName(),
             user.getAvatarUrl(),
+            user.getTheme() != null ? user.getTheme() : "tui",
             user.getCreatedAt(),
             isAdmin(user.getId())
         );

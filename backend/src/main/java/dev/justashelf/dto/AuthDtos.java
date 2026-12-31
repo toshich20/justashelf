@@ -24,11 +24,18 @@ public class AuthDtos {
         @NotBlank String password
     ) {}
 
+    public record UpdateThemeRequest(
+        @NotBlank
+        @Pattern(regexp = "^(tui|modern)$", message = "Недопустимая тема оформления")
+        String theme
+    ) {}
+
     public record UserProfile(
         Long id,
         String username,
         String displayName,
         String avatarUrl,
+        String theme,
         Instant createdAt,
         boolean isAdmin
     ) {}

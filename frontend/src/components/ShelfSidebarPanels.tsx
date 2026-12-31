@@ -1,8 +1,8 @@
 import type { Category, ItemStatus } from '../types';
 
 export const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
-  SAVED: { label: '[saved]', color: '#7dcfff', next: 'ARCHIVED' },
-  ARCHIVED: { label: '[archived]', color: '#565f89', next: 'SAVED' },
+  SAVED: { label: '[saved]', color: 'var(--accent-primary)', next: 'ARCHIVED' },
+  ARCHIVED: { label: '[archived]', color: 'var(--text-muted)', next: 'SAVED' },
 };
 
 interface ShelvesListProps {
@@ -23,14 +23,14 @@ export function ShelvesList({
       <button
         type="button"
         onClick={() => onSelectCategory(null)}
-        className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between cursor-pointer transition-colors ${
+        className={`w-full text-left px-2 py-1.5 text-xs border rounded-ctrl flex items-center justify-between cursor-pointer transition-colors ${
           selectedCategoryId === null
-            ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-            : 'border-transparent hover:bg-[#161925] text-[#c0caf5]'
+            ? 'border-accent bg-accent/12 text-accent'
+            : 'border-transparent hover:bg-elevated text-ink'
         }`}
       >
         <span>* все полки</span>
-        <span className="text-[#565f89]">
+        <span className="text-ink-muted">
           {selectedCategoryId === null ? allItemsCount : ''}
         </span>
       </button>
@@ -41,17 +41,17 @@ export function ShelvesList({
             key={cat.id}
             type="button"
             onClick={() => onSelectCategory(cat.id)}
-            className={`w-full text-left px-2 py-1.5 text-xs border flex items-center justify-between gap-2 cursor-pointer transition-colors ${
+            className={`w-full text-left px-2 py-1.5 text-xs border rounded-ctrl flex items-center justify-between gap-2 cursor-pointer transition-colors ${
               active
-                ? 'border-[#7dcfff] bg-[#161925] text-[#c0caf5]'
-                : 'border-transparent hover:bg-[#161925] text-[#a9b1d6]'
+                ? 'border-accent bg-elevated text-ink'
+                : 'border-transparent hover:bg-elevated text-ink-soft'
             }`}
           >
             <span className="truncate flex items-center gap-2">
               <span style={{ color: cat.accentColor }}>{cat.icon}</span>
               <span className="truncate">{cat.name}</span>
             </span>
-            <span className="text-[0.72rem] text-[#565f89] shrink-0">{cat.itemCount}</span>
+            <span className="text-[0.72rem] text-ink-muted shrink-0">{cat.itemCount}</span>
           </button>
         );
       })}
@@ -81,15 +81,15 @@ export function FiltersPanel({
   return (
     <div className="space-y-3">
       <div>
-        <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">статус</div>
+        <div className="text-[0.68rem] uppercase text-ink-muted mb-1.5">статус</div>
         <div className="flex flex-wrap gap-1">
           <button
             type="button"
             onClick={() => onSelectStatus(null)}
-            className={`px-2 py-0.5 text-[0.72rem] border cursor-pointer ${
+            className={`px-2 py-0.5 text-[0.72rem] border rounded-chip cursor-pointer transition-colors ${
               selectedStatus === null
-                ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
-                : 'border-[#262b3d] text-[#565f89]'
+                ? 'border-accent text-accent bg-accent/10'
+                : 'border-line text-ink-muted hover:border-line-strong'
             }`}
           >
             [all]
@@ -100,10 +100,10 @@ export function FiltersPanel({
               type="button"
               onClick={() => onSelectStatus(selectedStatus === st ? null : st)}
               style={{
-                borderColor: selectedStatus === st ? STATUS_BADGE[st].color : '#262b3d',
-                color: selectedStatus === st ? STATUS_BADGE[st].color : '#565f89',
+                borderColor: selectedStatus === st ? STATUS_BADGE[st].color : 'var(--border-dim)',
+                color: selectedStatus === st ? STATUS_BADGE[st].color : 'var(--text-muted)',
               }}
-              className="px-2 py-0.5 text-[0.72rem] border cursor-pointer"
+              className="px-2 py-0.5 text-[0.72rem] border rounded-chip cursor-pointer transition-colors"
             >
               {STATUS_BADGE[st].label}
             </button>
@@ -112,7 +112,7 @@ export function FiltersPanel({
       </div>
 
       <div>
-        <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5">приватность</div>
+        <div className="text-[0.68rem] uppercase text-ink-muted mb-1.5">приватность</div>
         <div className="grid grid-cols-3 gap-1">
           {(
             [
@@ -125,10 +125,10 @@ export function FiltersPanel({
               key={val}
               type="button"
               onClick={() => onSelectPrivacy(val)}
-              className={`py-1 text-[0.72rem] border cursor-pointer ${
+              className={`py-1 text-[0.72rem] border rounded-ctrl cursor-pointer transition-colors ${
                 privacyFilter === val
-                  ? 'border-[#7dcfff] text-[#7dcfff] bg-[#7dcfff]/10'
-                  : 'border-[#262b3d] text-[#565f89]'
+                  ? 'border-accent text-accent bg-accent/10'
+                  : 'border-line text-ink-muted hover:border-line-strong'
               }`}
             >
               {lbl}
@@ -139,13 +139,13 @@ export function FiltersPanel({
 
       {allTags.length > 0 && (
         <div>
-          <div className="text-[0.68rem] uppercase text-[#565f89] mb-1.5 flex justify-between">
+          <div className="text-[0.68rem] uppercase text-ink-muted mb-1.5 flex justify-between">
             <span>теги</span>
             {selectedTag && (
               <button
                 type="button"
                 onClick={() => onSelectTag(null)}
-                className="text-[#f7768e] cursor-pointer"
+                className="text-danger cursor-pointer"
               >
                 [сброс]
               </button>
@@ -157,10 +157,10 @@ export function FiltersPanel({
                 key={t}
                 type="button"
                 onClick={() => onSelectTag(selectedTag === t ? null : t)}
-                className={`px-1.5 py-0.5 text-[0.72rem] border cursor-pointer ${
+                className={`px-1.5 py-0.5 text-[0.72rem] border rounded-chip cursor-pointer transition-colors ${
                   selectedTag === t
-                    ? 'border-[#7dcfff] bg-[#7dcfff]/15 text-[#7dcfff]'
-                    : 'border-[#262b3d] bg-[#0c0e14] text-[#7982a9] hover:text-[#c0caf5]'
+                    ? 'border-accent bg-accent/15 text-accent'
+                    : 'border-line bg-canvas text-ink-dim hover:text-ink hover:border-line-strong'
                 }`}
               >
                 #{t}

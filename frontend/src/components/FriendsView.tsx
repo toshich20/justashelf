@@ -277,15 +277,15 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           </div>
 
           {searchResults.length > 0 && (
-            <div className="mt-2 border border-[#262b3d] divide-y divide-[#262b3d]">
+            <div className="mt-2 border border-line rounded-card overflow-hidden divide-y divide-line">
               {searchResults.map((u) => (
-                <div key={u.id} className="px-2.5 py-2 flex items-center justify-between gap-2 text-xs bg-[#0c0e14]">
+                <div key={u.id} className="px-2.5 py-2 flex items-center justify-between gap-2 text-xs bg-canvas">
                   <div className="flex items-center gap-2 min-w-0">
                     <UserAvatar username={u.username} displayName={u.displayName} avatarUrl={u.avatarUrl} size="sm" />
                     <div className="min-w-0">
-                      <div className="text-[#c0caf5] truncate">@{u.username}</div>
+                      <div className="text-ink truncate">@{u.username}</div>
                       {u.displayName && u.displayName !== u.username && (
-                        <div className="text-[0.72rem] text-[#565f89] truncate">{u.displayName}</div>
+                        <div className="text-[0.72rem] text-ink-muted truncate">{u.displayName}</div>
                       )}
                     </div>
                   </div>
@@ -298,7 +298,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                       [+ добавить]
                     </button>
                   ) : (
-                    <span className="text-[0.72rem] text-[#7982a9]">[{u.relation.toLowerCase()}]</span>
+                    <span className="text-[0.72rem] text-ink-dim">[{u.relation.toLowerCase()}]</span>
                   )}
                 </div>
               ))}
@@ -306,13 +306,13 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           )}
 
           {notice && (
-            <div className="mt-2 border border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] px-2 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-2 border border-ok/50 rounded-ctrl bg-ok/10 text-ok px-2 py-1.5 text-xs flex flex-wrap items-center justify-between gap-2">
               <span>✓ {notice}</span>
               {lastClonedCategoryId && onOpenCategory && (
                 <button
                   type="button"
                   onClick={() => onOpenCategory(lastClonedCategoryId)}
-                  className="text-[#7dcfff] hover:underline font-semibold cursor-pointer shrink-0"
+                  className="text-accent hover:underline font-semibold cursor-pointer shrink-0"
                 >
                   [редактировать →]
                 </button>
@@ -320,7 +320,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
             </div>
           )}
           {error && (
-            <div className="mt-2 border border-[#f7768e]/50 bg-[#f7768e]/10 text-[#f7768e] px-2 py-1.5 text-xs">
+            <div className="mt-2 border border-danger/50 rounded-ctrl bg-danger/10 text-danger px-2 py-1.5 text-xs">
               ! {error}
             </div>
           )}
@@ -336,13 +336,13 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
               {overview.incomingRequests.map((req) => (
                 <div
                   key={req.friendshipId}
-                  className="border border-[#262b3d] bg-[#0c0e14] p-2.5 flex items-center justify-between gap-2 text-xs"
+                  className="border border-line rounded-card bg-canvas p-2.5 flex items-center justify-between gap-2 text-xs"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     <UserAvatar username={req.username} displayName={req.displayName} avatarUrl={req.avatarUrl} size="sm" />
                     <div className="min-w-0">
-                      <div className="text-[#c0caf5] font-semibold truncate">@{req.username}</div>
-                      <div className="text-[0.72rem] text-[#565f89] truncate">{req.displayName}</div>
+                      <div className="text-ink font-semibold truncate">@{req.username}</div>
+                      <div className="text-[0.72rem] text-ink-muted truncate">{req.displayName}</div>
                     </div>
                   </div>
                   <div className="flex gap-1.5">
@@ -380,7 +380,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
 
         <TuiPanel title="friends :: list (←→)" rightLabel={`[${overview.friends.length}]`}>
           {overview.friends.length === 0 ? (
-            <div className="text-xs text-[#565f89] py-4 text-center">
+            <div className="text-xs text-ink-muted py-4 text-center">
               Пока нет друзей. Найдите пользователя по логину выше.
             </div>
           ) : (
@@ -397,10 +397,10 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                       setMobileInspectorOpen(false);
                       setModalCloneNotice('');
                     }}
-                    className={`border p-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                    className={`border rounded-card p-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                       isSelected
-                        ? 'border-[#7dcfff] bg-[#7dcfff]/10'
-                        : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                        ? 'border-accent bg-accent/10'
+                        : 'border-line bg-canvas hover:border-line-strong'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -409,13 +409,13 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                         displayName={f.displayName}
                         avatarUrl={f.avatarUrl}
                         size="md"
-                        className={isSelected ? 'border-[#7dcfff]' : ''}
+                        className={isSelected ? 'border-accent' : ''}
                       />
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-[#c0caf5] truncate">
+                        <div className="text-xs font-semibold text-ink truncate">
                           @{f.username}
                         </div>
-                        <div className="text-[0.72rem] text-[#73daca]">
+                        <div className="text-[0.72rem] text-teal">
                           {f.publicItemCount} публичных объектов
                         </div>
                       </div>
@@ -436,7 +436,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                         });
                       }}
                       title="Удалить из друзей"
-                      className="text-[0.72rem] text-[#565f89] hover:text-[#f7768e] px-1 cursor-pointer"
+                      className="text-[0.72rem] text-ink-muted hover:text-danger px-1 cursor-pointer"
                     >
                       [rm]
                     </button>
@@ -447,12 +447,12 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           )}
 
           {overview.outgoingRequests.length > 0 && (
-            <div className="mt-4 pt-3 border-t border-[#262b3d] space-y-1.5">
-              <div className="text-[0.68rem] uppercase text-[#565f89]">исходящие заявки</div>
+            <div className="mt-4 pt-3 border-t border-line space-y-1.5">
+              <div className="text-[0.68rem] uppercase text-ink-muted">исходящие заявки</div>
               {overview.outgoingRequests.map((req) => (
                 <div
                   key={req.friendshipId}
-                  className="flex items-center justify-between text-xs text-[#7982a9]"
+                  className="flex items-center justify-between text-xs text-ink-dim"
                 >
                   <div className="flex items-center gap-1.5 min-w-0">
                     <UserAvatar username={req.username} displayName={req.displayName} avatarUrl={req.avatarUrl} size="xs" />
@@ -468,7 +468,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                         confirmLabel: '[отменить заявку]',
                       })
                     }
-                    className="text-[0.72rem] text-[#565f89] hover:text-[#f7768e] cursor-pointer"
+                    className="text-[0.72rem] text-ink-muted hover:text-danger cursor-pointer"
                   >
                     [cancel]
                   </button>
@@ -487,15 +487,15 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
           active={Boolean(selectedFriend)}
         >
           {!selectedFriend ? (
-            <div className="text-xs text-[#565f89] py-12 text-center">
+            <div className="text-xs text-ink-muted py-12 text-center">
               Выберите друга слева, чтобы посмотреть его публичные полки (приватные объекты скрыты).
             </div>
           ) : (
             <div className="space-y-3">
               {/* Friend's Categories Strip with Copy-to-My-Account Button */}
               {friendCategories.length > 0 && (
-                <div className="border border-[#262b3d] bg-[#0c0e14] p-2 space-y-1.5">
-                  <div className="flex items-center justify-between text-[0.68rem] uppercase text-[#565f89]">
+                <div className="border border-line rounded-card bg-canvas p-2 space-y-1.5">
+                  <div className="flex items-center justify-between text-[0.68rem] uppercase text-ink-muted">
                     <span className="inline-flex items-center gap-1.5">
                       <UserAvatar
                         username={selectedFriend.username}
@@ -511,10 +511,10 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                     <button
                       type="button"
                       onClick={() => setCatFilter(null)}
-                      className={`px-2 py-1 border text-[0.72rem] cursor-pointer transition-colors ${
+                      className={`px-2 py-1 border rounded-chip text-[0.72rem] cursor-pointer transition-colors ${
                         catFilter === null
-                          ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                          : 'border-[#262b3d] bg-[#11131b] text-[#7982a9] hover:border-[#565f89]'
+                          ? 'border-accent bg-accent/12 text-accent'
+                          : 'border-line bg-panel text-ink-dim hover:border-line-strong'
                       }`}
                     >
                       все
@@ -525,10 +525,10 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                       return (
                         <div
                           key={c.id}
-                          className={`inline-flex items-center border transition-colors ${
+                          className={`inline-flex items-center border rounded-chip overflow-hidden transition-colors ${
                             active
-                              ? 'border-[#7dcfff] bg-[#7dcfff]/12'
-                              : 'border-[#262b3d] bg-[#11131b] hover:border-[#565f89]'
+                              ? 'border-accent bg-accent/12'
+                              : 'border-line bg-panel hover:border-line-strong'
                           }`}
                         >
                           <button
@@ -538,10 +538,10 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                             className="px-2 py-1 text-[0.72rem] flex items-center gap-1.5 cursor-pointer"
                           >
                             <span style={{ color: c.accentColor }}>{c.icon}</span>
-                            <span className={active ? 'text-[#c0caf5] font-semibold' : 'text-[#a9b1d6]'}>
+                            <span className={active ? 'text-ink font-semibold' : 'text-ink-soft'}>
                               {c.name}
                             </span>
-                            <span className="text-[#565f89]">({c.itemCount})</span>
+                            <span className="text-ink-muted">({c.itemCount})</span>
                           </button>
                           <button
                             type="button"
@@ -551,7 +551,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                               void handleCloneCategory(c);
                             }}
                             title={`Скопировать категорию «${c.name}» (${c.fieldSchema.length} полей) к себе`}
-                            className="px-1.5 py-1 border-l border-[#262b3d] text-[#7982a9] hover:text-[#73daca] hover:bg-[#73daca]/10 cursor-pointer flex items-center gap-1 text-[0.68rem]"
+                            className="px-1.5 py-1 border-l border-line text-ink-dim hover:text-teal hover:bg-teal/10 cursor-pointer flex items-center gap-1 text-[0.68rem]"
                           >
                             <Copy className="w-3 h-3 shrink-0" />
                             <span>{isCloningThis ? '...' : '+'}</span>
@@ -574,7 +574,7 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
               </div>
 
               {friendItems.length === 0 ? (
-                <div className="text-xs text-[#565f89] py-8 text-center">
+                <div className="text-xs text-ink-muted py-8 text-center">
                   На публичной полке пока пусто.
                 </div>
               ) : (
@@ -592,17 +592,17 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                             setMobileInspectorOpen(true);
                           }
                         }}
-                        className={`border p-2.5 cursor-pointer flex gap-2.5 items-start transition-colors ${
+                        className={`border rounded-card p-2.5 cursor-pointer flex gap-2.5 items-start transition-colors ${
                           active
-                            ? 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:border-[#7dcfff] lg:bg-[#161925]'
-                            : 'border-[#262b3d] bg-[#0c0e14] active:border-[#7dcfff] active:bg-[#161925] lg:hover:border-[#565f89]'
+                            ? 'border-line bg-canvas active:border-accent active:bg-elevated lg:border-accent lg:bg-elevated'
+                            : 'border-line bg-canvas active:border-accent active:bg-elevated lg:hover:border-line-strong'
                         }`}
                       >
                         {item.imageUrl && (
                           <img
                             src={item.imageUrl}
                             alt=""
-                            className="w-12 h-12 object-cover border border-[#262b3d] shrink-0"
+                            className="w-12 h-12 object-cover border border-line rounded-chip shrink-0"
                           />
                         )}
                         <div className="min-w-0 flex-1">
@@ -611,11 +611,11 @@ export function FriendsView({ onCloned, onCategoryCloned, onOpenCategory }: Frie
                               {item.categoryIcon} {item.categorySlug}
                             </span>
                           </div>
-                          <div className="text-xs font-semibold text-[#c0caf5] truncate">
+                          <div className="text-xs font-semibold text-ink truncate">
                             {item.title}
                           </div>
                           {item.summary && (
-                            <div className="text-[0.72rem] text-[#7982a9] line-clamp-1">
+                            <div className="text-[0.72rem] text-ink-dim line-clamp-1">
                               {item.summary}
                             </div>
                           )}

@@ -45,4 +45,12 @@ public class AuthController {
     public UserProfile deleteAvatar(@AuthenticationPrincipal CurrentUser user) {
         return authService.deleteAvatar(user.id());
     }
+
+    @PatchMapping("/me/theme")
+    public UserProfile updateTheme(
+        @AuthenticationPrincipal CurrentUser user,
+        @Valid @RequestBody UpdateThemeRequest req
+    ) {
+        return authService.updateTheme(user.id(), req.theme());
+    }
 }

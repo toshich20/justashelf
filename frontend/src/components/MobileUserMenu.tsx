@@ -1,5 +1,6 @@
-import { ChevronDown, LayoutGrid, LogOut } from 'lucide-react';
-import type { ActiveTab, AiStatus, TelegramStatus, UserProfile } from '../types';
+import { ChevronDown, LayoutGrid, LogOut, Palette } from 'lucide-react';
+import type { ActiveTab, AiStatus, TelegramStatus, UiTheme, UserProfile } from '../types';
+import { normalizeTheme } from '../utils/theme';
 import { UserAvatar } from './UserAvatar';
 
 interface MobileUserMenuProps {
@@ -9,9 +10,11 @@ interface MobileUserMenuProps {
   categoriesCount: number;
   aiStatus: AiStatus | null;
   telegramStatus: TelegramStatus | null;
+  savingTheme?: boolean;
   onToggle: () => void;
   onClose: () => void;
   onOpenAvatar: () => void;
+  onChangeTheme: (theme: UiTheme) => void;
   onOpenCategories: () => void;
   onOpenYtAuth: () => void;
   onOpenTelegram: () => void;
@@ -26,15 +29,19 @@ export function MobileUserMenu({
   categoriesCount,
   aiStatus,
   telegramStatus,
+  savingTheme = false,
   onToggle,
   onClose,
   onOpenAvatar,
+  onChangeTheme,
   onOpenCategories,
   onOpenYtAuth,
   onOpenTelegram,
   onOpenHelp,
   onLogout,
 }: MobileUserMenuProps) {
+  const currentTheme = normalizeTheme(user.theme);
+
   return (
     <div className="relative shrink-0">
       {open && (
@@ -51,12 +58,12 @@ export function MobileUserMenu({
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label="Меню пользователя"
-        className={`relative z-50 flex items-center gap-1.5 px-1.5 py-1 border cursor-pointer transition-colors ${
+        className={`relative z-50 flex items-center gap-1.5 px-1.5 py-1 border rounded-ctrl cursor-pointer transition-colors ${
           open
-            ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
+            ? 'border-accent bg-accent/12 text-accent'
             : activeTab === 'categories'
-              ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff] md:border-[#262b3d] md:bg-[#161925] md:text-[#c0caf5] md:hover:border-[#7dcfff]'
-              : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] active:border-[#7dcfff]'
+              ? 'border-accent bg-accent/12 text-accent md:border-line md:bg-elevated md:text-ink md:hover:border-accent'
+              : 'border-line bg-elevated text-ink hover:border-accent active:border-accent'
         }`}
       >
         <UserAvatar
@@ -64,14 +71,14 @@ export function MobileUserMenu({
           displayName={user.displayName}
           avatarUrl={user.avatarUrl}
           size="sm"
-          className={open ? 'border-[#7dcfff]' : ''}
+          className={open ? 'border-accent' : ''}
         />
-        <span className="hidden min-[480px]:inline text-xs text-[#73daca] max-w-[5.5rem] md:max-w-[10rem] truncate">
+        <span className="hidden min-[480px]:inline text-xs text-teal max-w-[5.5rem] md:max-w-[10rem] truncate">
           @{user.username}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 transition-transform ${
-            open ? 'rotate-180 text-[#7dcfff]' : 'text-[#7982a9]'
+            open ? 'rotate-180 text-accent' : 'text-ink-dim'
           }`}
         />
       </button>
@@ -79,35 +86,76 @@ export function MobileUserMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto border border-[#7dcfff] bg-[#11131b] shadow-2xl"
+          className="absolute right-0 top-full mt-2 z-50 w-72 max-w-[calc(100vw-1rem)] max-h-[calc(100dvh-5rem)] overflow-y-auto border border-[var(--border-panel-active)] rounded-panel bg-panel shadow-2xl"
         >
-          {/* Profile header (opens avatar editor) */}
+          {/* Profile header (opens profile modal with avatar & theme) */}
           <button
             type="button"
             onClick={() => {
               onClose();
               onOpenAvatar();
             }}
-            className="w-full p-3 border-b border-[#262b3d] bg-[#161925] hover:bg-[#1b2030] active:bg-[#1b2030] flex items-center gap-3 text-left cursor-pointer transition-colors"
+            className="w-full p-3 border-b border-line bg-elevated hover:bg-hover active:bg-hover flex items-center gap-3 text-left cursor-pointer transition-colors"
           >
             <UserAvatar
               username={user.username}
               displayName={user.displayName}
               avatarUrl={user.avatarUrl}
               size="md"
-              className="border-[#7dcfff]/50"
+              className="border-accent/50"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-[#c0caf5] truncate">
+              <div className="text-xs font-semibold text-ink truncate">
                 {user.displayName || user.username}
               </div>
-              <div className="text-[0.72rem] text-[#73daca] truncate">@{user.username}</div>
-              <div className="text-[0.65rem] text-[#565f89] mt-0.5">сменить аватарку</div>
+              <div className="text-[0.72rem] text-teal truncate">@{user.username}</div>
+              <div className="text-[0.65rem] text-ink-muted mt-0.5">профиль, аватар и тема</div>
             </div>
           </button>
 
-          {/* Navigation, Status & Integration items */}
+          {/* Navigation, Theme, Status & Integration items */}
           <div className="p-2.5 space-y-2">
+            {/* Theme quick switcher */}
+            <div className="px-2.5 py-2 border border-line rounded-ctrl bg-canvas space-y-1.5">
+              <div className="flex items-center justify-between text-[0.7rem] text-ink-dim">
+                <span className="inline-flex items-center gap-1.5">
+                  <Palette className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <span>Тема интерфейса</span>
+                </span>
+                <span className="text-[0.64rem] text-ink-muted">
+                  {currentTheme === 'modern' ? 'тёмно-серая' : 'TUI'}
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-1">
+                <button
+                  type="button"
+                  disabled={savingTheme}
+                  onClick={() => onChangeTheme('tui')}
+                  aria-pressed={currentTheme === 'tui'}
+                  className={`py-1 px-2 text-[0.7rem] border rounded-chip cursor-pointer transition-colors ${
+                    currentTheme === 'tui'
+                      ? 'border-accent bg-accent/15 text-accent font-semibold'
+                      : 'border-line bg-elevated text-ink-dim hover:text-ink hover:border-line-strong'
+                  }`}
+                >
+                  TUI
+                </button>
+                <button
+                  type="button"
+                  disabled={savingTheme}
+                  onClick={() => onChangeTheme('modern')}
+                  aria-pressed={currentTheme === 'modern'}
+                  className={`py-1 px-2 text-[0.7rem] border rounded-chip cursor-pointer transition-colors ${
+                    currentTheme === 'modern'
+                      ? 'border-accent bg-accent/15 text-accent font-semibold'
+                      : 'border-line bg-elevated text-ink-dim hover:text-ink hover:border-line-strong'
+                  }`}
+                >
+                  Тёмно-серая
+                </button>
+              </div>
+            </div>
+
             <button
               type="button"
               onClick={() => {
@@ -115,33 +163,33 @@ export function MobileUserMenu({
                 onOpenCategories();
               }}
               aria-current={activeTab === 'categories' ? 'page' : undefined}
-              className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors flex items-center justify-between gap-2 ${
+              className={`w-full text-left text-xs px-2.5 py-2 border rounded-ctrl cursor-pointer transition-colors flex items-center justify-between gap-2 ${
                 activeTab === 'categories'
-                  ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                  : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] hover:text-[#7dcfff] active:border-[#7dcfff] active:text-[#7dcfff]'
+                  ? 'border-accent bg-accent/12 text-accent'
+                  : 'border-line bg-elevated text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent'
               }`}
             >
               <span className="inline-flex items-center gap-2">
-                <LayoutGrid className="w-3.5 h-3.5 text-[#7dcfff] shrink-0" />
+                <LayoutGrid className="w-3.5 h-3.5 text-accent shrink-0" />
                 <span>Категории</span>
               </span>
-              <span className="text-[0.68rem] text-[#565f89]">[{categoriesCount}]</span>
+              <span className="text-[0.68rem] text-ink-muted">[{categoriesCount}]</span>
             </button>
 
             {aiStatus && (
               <div
                 title={`${aiStatus.baseUrl} — ${aiStatus.message}`}
-                className="px-2.5 py-2 border border-[#262b3d] bg-[#0c0e14] space-y-0.5"
+                className="px-2.5 py-2 border border-line rounded-ctrl bg-canvas space-y-0.5"
               >
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className={aiStatus.available ? 'text-[#9ece6a]' : 'text-[#e0af68]'}>
+                  <span className={aiStatus.available ? 'text-ok' : 'text-warn'}>
                     {aiStatus.available ? '●' : '○'}
                   </span>
-                  <span className="text-[#7982a9] shrink-0">AI:</span>
-                  <span className="text-[#c0caf5] truncate">{aiStatus.model}</span>
+                  <span className="text-ink-dim shrink-0">AI:</span>
+                  <span className="text-ink truncate">{aiStatus.model}</span>
                 </div>
                 {aiStatus.message && (
-                  <div className="text-[0.66rem] text-[#565f89] truncate">{aiStatus.message}</div>
+                  <div className="text-[0.66rem] text-ink-muted truncate">{aiStatus.message}</div>
                 )}
               </div>
             )}
@@ -154,10 +202,10 @@ export function MobileUserMenu({
                   onOpenYtAuth();
                 }}
                 title="Настройка YouTube cookies.txt для субтитров и Whisper-транскрибации"
-                className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors flex items-center justify-between gap-2 ${
+                className={`w-full text-left text-xs px-2.5 py-2 border rounded-ctrl cursor-pointer transition-colors flex items-center justify-between gap-2 ${
                   aiStatus.youtubeCookiesConfigured
-                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] hover:bg-[#9ece6a]/15'
-                    : 'border-[#e0af68]/50 bg-[#e0af68]/10 text-[#e0af68] hover:border-[#7dcfff]'
+                    ? 'border-ok/50 bg-ok/10 text-ok hover:bg-ok/15'
+                    : 'border-warn/50 bg-warn/10 text-warn hover:border-accent'
                 }`}
               >
                 <span>{aiStatus.youtubeCookiesConfigured ? '[YT: ✓]' : '[YT: auth]'}</span>
@@ -177,10 +225,10 @@ export function MobileUserMenu({
                     ? 'Telegram привязан — нажмите для управления или перепривязки'
                     : 'Получить одноразовый код для привязки Telegram-бота'
                 }
-                className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors ${
+                className={`w-full text-left text-xs px-2.5 py-2 border rounded-ctrl cursor-pointer transition-colors ${
                   telegramStatus.linked
-                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] hover:bg-[#9ece6a]/15'
-                    : 'border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff] hover:border-[#7dcfff]'
+                    ? 'border-ok/50 bg-ok/10 text-ok hover:bg-ok/15'
+                    : 'border-accent/50 bg-accent/10 text-accent hover:border-accent'
                 }`}
               >
                 {telegramStatus.linked ? '[Telegram: авторизован]' : '[получить код для Telegram]'}
@@ -193,15 +241,15 @@ export function MobileUserMenu({
                 onClose();
                 onOpenHelp();
               }}
-              className="w-full text-left text-xs px-2.5 py-2 border border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] hover:text-[#7dcfff] active:border-[#7dcfff] active:text-[#7dcfff] cursor-pointer transition-colors flex items-center justify-between gap-2"
+              className="w-full text-left text-xs px-2.5 py-2 border border-line rounded-ctrl bg-elevated text-ink hover:border-accent hover:text-accent active:border-accent active:text-accent cursor-pointer transition-colors flex items-center justify-between gap-2"
             >
-              <span className="text-[#7dcfff] font-semibold">[?]</span>
-              <span className="flex-1 text-[#7982a9]">Справка и клавиши</span>
+              <span className="text-accent font-semibold">[?]</span>
+              <span className="flex-1 text-ink-dim">Справка и клавиши</span>
             </button>
           </div>
 
           {/* Logout */}
-          <div className="p-2 border-t border-[#262b3d] bg-[#0c0e14]">
+          <div className="p-2 border-t border-line bg-canvas">
             <button
               type="button"
               onClick={() => {

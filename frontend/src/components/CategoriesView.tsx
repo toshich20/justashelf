@@ -189,10 +189,10 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                 <div
                   key={cat.id}
                   onClick={() => selectCategory(cat)}
-                  className={`border p-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
+                  className={`border rounded-card p-2.5 cursor-pointer flex items-center justify-between gap-2 transition-colors ${
                     active
-                      ? 'border-[#7dcfff] bg-[#161925]'
-                      : 'border-[#262b3d] bg-[#0c0e14] hover:border-[#565f89]'
+                      ? 'border-accent bg-elevated'
+                      : 'border-line bg-canvas hover:border-line-strong'
                   }`}
                 >
                   <div className="min-w-0">
@@ -200,11 +200,11 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                       <span style={{ color: cat.accentColor }}>{cat.icon}</span>
                       <span className="truncate">{cat.name}</span>
                     </div>
-                    <div className="text-[0.72rem] text-[#565f89]">
+                    <div className="text-[0.72rem] text-ink-muted">
                       slug: {cat.slug} · {cat.fieldSchema.length} полей
                     </div>
                   </div>
-                  <span className="text-[0.72rem] text-[#7982a9]">({cat.itemCount})</span>
+                  <span className="text-[0.72rem] text-ink-dim">({cat.itemCount})</span>
                 </div>
               );
             })}
@@ -222,7 +222,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                   название *
                 </label>
                 <input
@@ -234,7 +234,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                 />
               </div>
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                   slug (латиница) *
                 </label>
                 <input
@@ -248,8 +248,8 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
             </div>
 
             <div>
-              <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
-                описание <span className="text-[#565f89]">(помогает AI точнее классифицировать)</span>
+              <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
+                описание <span className="text-ink-muted">(помогает AI точнее классифицировать)</span>
               </label>
               <input
                 type="text"
@@ -263,7 +263,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
             {/* Icon & Accent Color */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                   символ (icon)
                 </label>
                 <div className="flex flex-wrap gap-1">
@@ -272,10 +272,10 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                       key={ic}
                       type="button"
                       onClick={() => setIcon(ic)}
-                      className={`w-7 h-7 border text-xs cursor-pointer ${
+                      className={`w-7 h-7 border rounded-chip text-xs cursor-pointer ${
                         icon === ic
-                          ? 'border-[#7dcfff] bg-[#7dcfff]/15 text-[#7dcfff]'
-                          : 'border-[#262b3d] bg-[#0c0e14] text-[#7982a9]'
+                          ? 'border-accent bg-accent/15 text-accent'
+                          : 'border-line bg-canvas text-ink-dim'
                       }`}
                     >
                       {ic}
@@ -292,7 +292,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
               </div>
 
               <div>
-                <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+                <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                   акцентный цвет
                 </label>
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -302,7 +302,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                       type="button"
                       onClick={() => setAccentColor(c)}
                       style={{ backgroundColor: c }}
-                      className={`w-6 h-6 cursor-pointer border-2 ${
+                      className={`w-6 h-6 rounded-chip cursor-pointer border-2 ${
                         accentColor === c ? 'border-white' : 'border-transparent'
                       }`}
                     />
@@ -312,9 +312,9 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
             </div>
 
             {/* Field Schema Builder */}
-            <div className="border border-[#262b3d] bg-[#0c0e14] p-3 space-y-2.5">
+            <div className="border border-line rounded-card bg-canvas p-3 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[0.72rem] uppercase text-[#7dcfff]">
+                <span className="text-[0.72rem] uppercase text-accent">
                   field_schema (динамические поля)
                 </span>
                 <button type="button" onClick={addField} className="tui-btn py-1 text-[0.72rem]">
@@ -323,7 +323,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
               </div>
 
               {fields.length === 0 ? (
-                <div className="text-xs text-[#565f89] py-3 text-center">
+                <div className="text-xs text-ink-muted py-3 text-center">
                   Полей пока нет — нажмите [+ поле], чтобы добавить.
                 </div>
               ) : (
@@ -359,12 +359,12 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                           setDragOverIdx(null);
                           setDragHandleIdx(null);
                         }}
-                        className={`flex flex-wrap sm:flex-nowrap gap-1.5 items-center border bg-[#11131b] p-2 transition-colors ${
+                        className={`flex flex-wrap sm:flex-nowrap gap-1.5 items-center border rounded-ctrl bg-panel p-2 transition-colors ${
                           isDropTarget
-                            ? 'border-[#7dcfff] bg-[#7dcfff]/10'
+                            ? 'border-accent bg-accent/10'
                             : isDragged
-                            ? 'border-[#7dcfff]/50 opacity-50'
-                            : 'border-[#262b3d]/80'
+                            ? 'border-accent/50 opacity-50'
+                            : 'border-line/80'
                         }`}
                       >
                         {/* Drag handle + quick up/down buttons */}
@@ -373,7 +373,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                             onMouseDown={() => setDragHandleIdx(idx)}
                             onMouseUp={() => setDragHandleIdx(null)}
                             title="Перетащите вверх/вниз для изменения порядка"
-                            className="cursor-grab active:cursor-grabbing text-[#565f89] hover:text-[#7dcfff] p-1 select-none"
+                            className="cursor-grab active:cursor-grabbing text-ink-muted hover:text-accent p-1 select-none"
                           >
                             <GripVertical className="w-4 h-4" />
                           </span>
@@ -383,7 +383,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                               disabled={idx === 0}
                               onClick={() => moveField(idx, idx - 1)}
                               title="Поднять выше"
-                              className="text-[#565f89] hover:text-[#7dcfff] disabled:opacity-25 cursor-pointer p-0.5 leading-none"
+                              className="text-ink-muted hover:text-accent disabled:opacity-25 cursor-pointer p-0.5 leading-none"
                             >
                               <ArrowUp className="w-3 h-3" />
                             </button>
@@ -392,7 +392,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                               disabled={idx === fields.length - 1}
                               onClick={() => moveField(idx, idx + 1)}
                               title="Опустить ниже"
-                              className="text-[#565f89] hover:text-[#7dcfff] disabled:opacity-25 cursor-pointer p-0.5 leading-none"
+                              className="text-ink-muted hover:text-accent disabled:opacity-25 cursor-pointer p-0.5 leading-none"
                             >
                               <ArrowDown className="w-3 h-3" />
                             </button>
@@ -453,23 +453,23 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
             </div>
 
             {notice && (
-              <div className="border border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] px-2.5 py-2 text-xs">
+              <div className="border border-ok/50 rounded-ctrl bg-ok/10 text-ok px-2.5 py-2 text-xs">
                 ✓ {notice}
               </div>
             )}
             {error && (
-              <div className="border border-[#f7768e]/50 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-2 text-xs">
+              <div className="border border-danger/50 rounded-ctrl bg-danger/10 text-danger px-2.5 py-2 text-xs">
                 ! {error}
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#262b3d]">
+            <div className="flex items-center justify-between pt-2 border-t border-line">
               {existing ? (
                 <button type="button" onClick={handleDelete} className="tui-btn tui-btn-danger">
                   [удалить категорию]
                 </button>
               ) : (
-                <span className="text-[0.72rem] text-[#565f89]">
+                <span className="text-[0.72rem] text-ink-muted">
                   личная категория (доступна только вам и видна друзьям)
                 </span>
               )}

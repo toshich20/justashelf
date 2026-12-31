@@ -83,7 +83,7 @@ export function ConfirmModal({
               type="button"
               disabled={busy}
               onClick={onCancel}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer disabled:opacity-45"
+              className="text-ink-muted hover:text-danger cursor-pointer disabled:opacity-45"
             >
               [×]
             </button>
@@ -92,11 +92,11 @@ export function ConfirmModal({
         >
           <div className="space-y-4">
             <div className="space-y-1.5">
-              <div className="text-xs text-[#c0caf5] leading-relaxed">{message}</div>
-              {detail && <div className="text-[0.72rem] text-[#7982a9]">{detail}</div>}
+              <div className="text-xs text-ink leading-relaxed">{message}</div>
+              {detail && <div className="text-[0.72rem] text-ink-dim">{detail}</div>}
             </div>
 
-            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[#262b3d]">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-line">
               <button
                 type="button"
                 disabled={busy}

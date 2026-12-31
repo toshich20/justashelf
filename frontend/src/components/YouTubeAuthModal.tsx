@@ -79,7 +79,7 @@ export function YouTubeAuthModal({ aiStatus, onUpdated, onClose }: YouTubeAuthMo
             <button
               type="button"
               onClick={onClose}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer"
+              className="text-ink-muted hover:text-danger cursor-pointer"
             >
               [Esc ×]
             </button>
@@ -89,34 +89,34 @@ export function YouTubeAuthModal({ aiStatus, onUpdated, onClose }: YouTubeAuthMo
           <div className="space-y-4 text-xs">
             {/* Live pipeline status */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div className="border border-[#262b3d] bg-[#0c0e14] px-3 py-2 flex items-center justify-between">
-                <span className="text-[#7982a9]">YouTube cookies:</span>
-                <span className={aiStatus.youtubeCookiesConfigured ? 'text-[#9ece6a] font-semibold' : 'text-[#e0af68]'}>
+              <div className="border border-line rounded-ctrl bg-canvas px-3 py-2 flex items-center justify-between">
+                <span className="text-ink-dim">YouTube cookies:</span>
+                <span className={aiStatus.youtubeCookiesConfigured ? 'text-ok font-semibold' : 'text-warn'}>
                   {aiStatus.youtubeCookiesConfigured ? '● LOADED' : '○ NOT SET'}
                 </span>
               </div>
-              <div className="border border-[#262b3d] bg-[#0c0e14] px-3 py-2 flex items-center justify-between">
-                <span className="text-[#7982a9]">Local Whisper STT:</span>
-                <span className={aiStatus.whisperAvailable ? 'text-[#9ece6a] font-semibold' : 'text-[#f7768e]'}>
+              <div className="border border-line rounded-ctrl bg-canvas px-3 py-2 flex items-center justify-between">
+                <span className="text-ink-dim">Local Whisper STT:</span>
+                <span className={aiStatus.whisperAvailable ? 'text-ok font-semibold' : 'text-danger'}>
                   {aiStatus.whisperAvailable ? '● ONLINE' : '○ OFFLINE'}
                 </span>
               </div>
             </div>
 
-            <div className="border border-[#262b3d] bg-[#0c0e14] p-3 space-y-1.5 text-[0.72rem] text-[#a9b1d6]">
-              <div className="text-[#7dcfff] uppercase font-semibold">
+            <div className="border border-line rounded-card bg-canvas p-3 space-y-1.5 text-[0.72rem] text-ink-soft">
+              <div className="text-accent uppercase font-semibold">
                 как получить cookies.txt (1 минута)
               </div>
               <div>
-                1. Откройте в браузере <b className="text-[#c0caf5]">окно инкогнито</b> и войдите в YouTube (желательно в отдельный или обычный аккаунт, затем просто закройте вкладку — так YouTube не будет часто сбрасывать сессию).
+                1. Откройте в браузере <b className="text-ink">окно инкогнито</b> и войдите в YouTube (желательно в отдельный или обычный аккаунт, затем просто закройте вкладку — так YouTube не будет часто сбрасывать сессию).
               </div>
               <div>
-                2. Экспортируйте куки с <code className="text-[#73daca]">youtube.com</code> в формате <b className="text-[#c0caf5]">Netscape cookies.txt</b> (например, расширением <i>Get cookies.txt LOCALLY</i> для Chrome/Firefox).
+                2. Экспортируйте куки с <code className="text-teal">youtube.com</code> в формате <b className="text-ink">Netscape cookies.txt</b> (например, расширением <i>Get cookies.txt LOCALLY</i> для Chrome/Firefox).
               </div>
               <div>
-                3. Загрузите файл ниже — он хранится только на вашем сервере с правами <code className="text-[#73daca]">0600</code> и никогда не отдаётся в браузер.
+                3. Загрузите файл ниже — он хранится только на вашем сервере с правами <code className="text-teal">0600</code> и никогда не отдаётся в браузер.
               </div>
-              <div className="text-[#565f89] pt-1">
+              <div className="text-ink-muted pt-1">
                 Пайплайн: yt-dlp субтитры → если субтитров нет, скачивается аудио и расшифровывается локальным Whisper → передаётся в {aiStatus.model}.
               </div>
             </div>
@@ -146,7 +146,7 @@ export function YouTubeAuthModal({ aiStatus, onUpdated, onClose }: YouTubeAuthMo
 
             {/* Or paste raw text */}
             <div>
-              <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
+              <label className="block text-[0.72rem] uppercase text-ink-dim mb-1">
                 или вставьте содержимое cookies.txt текстом
               </label>
               <textarea
@@ -159,17 +159,17 @@ export function YouTubeAuthModal({ aiStatus, onUpdated, onClose }: YouTubeAuthMo
             </div>
 
             {notice && (
-              <div className="border border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] px-2.5 py-2">
+              <div className="border border-ok/50 rounded-ctrl bg-ok/10 text-ok px-2.5 py-2">
                 ✓ {notice}
               </div>
             )}
             {error && (
-              <div className="border border-[#f7768e]/50 bg-[#f7768e]/10 text-[#f7768e] px-2.5 py-2">
+              <div className="border border-danger/50 rounded-ctrl bg-danger/10 text-danger px-2.5 py-2">
                 ! {error}
               </div>
             )}
 
-            <div className="flex items-center justify-between pt-2 border-t border-[#262b3d]">
+            <div className="flex items-center justify-between pt-2 border-t border-line">
               {aiStatus.youtubeCookiesConfigured ? (
                 <button
                   type="button"
