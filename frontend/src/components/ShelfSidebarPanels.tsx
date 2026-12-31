@@ -1,9 +1,7 @@
 import type { Category, ItemStatus } from '../types';
 
 export const STATUS_BADGE: Record<ItemStatus, { label: string; color: string; next: ItemStatus }> = {
-  INBOX: { label: '[inbox]', color: '#e0af68', next: 'SAVED' },
-  SAVED: { label: '[saved]', color: '#7dcfff', next: 'DONE' },
-  DONE: { label: '[done]', color: '#9ece6a', next: 'SAVED' },
+  SAVED: { label: '[saved]', color: '#7dcfff', next: 'ARCHIVED' },
   ARCHIVED: { label: '[archived]', color: '#565f89', next: 'SAVED' },
 };
 
@@ -96,7 +94,7 @@ export function FiltersPanel({
           >
             [all]
           </button>
-          {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => (
+          {(['SAVED', 'ARCHIVED'] as ItemStatus[]).map((st) => (
             <button
               key={st}
               type="button"

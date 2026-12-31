@@ -14,9 +14,7 @@ interface AddEditModalProps {
 }
 
 const STATUSES: { value: ItemStatus; label: string; color: string }[] = [
-  { value: 'INBOX', label: '[inbox]', color: '#e0af68' },
   { value: 'SAVED', label: '[saved]', color: '#7dcfff' },
-  { value: 'DONE', label: '[done]', color: '#9ece6a' },
   { value: 'ARCHIVED', label: '[archived]', color: '#565f89' },
 ];
 
@@ -592,7 +590,7 @@ export function AddEditModal({
                   <label className="block text-[0.72rem] uppercase text-[#7982a9] mb-1">
                     статус
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
+                  <div className="grid grid-cols-2 gap-1">
                     {STATUSES.map((s) => (
                       <button
                         key={s.value}

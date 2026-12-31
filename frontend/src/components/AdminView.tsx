@@ -7,9 +7,7 @@ import { UserAvatar } from './UserAvatar';
 type UserSortKey = 'id' | 'items' | 'media' | 'activity' | 'created';
 
 const STATUS_META: Record<ItemStatus, { label: string; color: string }> = {
-  INBOX: { label: 'inbox', color: '#e0af68' },
   SAVED: { label: 'saved', color: '#7dcfff' },
-  DONE: { label: 'done', color: '#9ece6a' },
   ARCHIVED: { label: 'archived', color: '#565f89' },
 };
 
@@ -490,7 +488,7 @@ export function AdminView() {
               <div className="space-y-2">
                 <div className="text-[0.68rem] uppercase text-[#565f89]">по статусам</div>
                 <div className="h-2.5 w-full bg-[#0c0e14] border border-[#262b3d] flex overflow-hidden">
-                  {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => {
+                  {(['SAVED', 'ARCHIVED'] as ItemStatus[]).map((st) => {
                     const count = itemsByStatus[st] || 0;
                     const pct = summary.totalItems > 0 ? (count / summary.totalItems) * 100 : 0;
                     if (pct <= 0) return null;
@@ -504,8 +502,8 @@ export function AdminView() {
                     );
                   })}
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[0.72rem]">
-                  {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => {
+                <div className="grid grid-cols-2 gap-1.5 text-[0.72rem]">
+                  {(['SAVED', 'ARCHIVED'] as ItemStatus[]).map((st) => {
                     const count = itemsByStatus[st] || 0;
                     return (
                       <div

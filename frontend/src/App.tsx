@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Layers, SlidersHorizontal } from 'lucide-react';
+import { Layers, LayoutGrid, Library, Shield, SlidersHorizontal, Users } from 'lucide-react';
 import { api, getToken, setToken } from './api';
 import { AddEditModal } from './components/AddEditModal';
 import { AdminView } from './components/AdminView';
@@ -335,13 +335,20 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveTab('shelf')}
-              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              aria-current={activeTab === 'shelf' ? 'page' : undefined}
+              title="Полка (1)"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
                 activeTab === 'shelf'
                   ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
                   : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
               }`}
             >
-              [1] полка
+              <Library
+                className="w-3.5 h-3.5 shrink-0"
+                strokeWidth={activeTab === 'shelf' ? 2.2 : 1.75}
+                aria-hidden="true"
+              />
+              <span>полка</span>
             </button>
             <button
               type="button"
@@ -349,39 +356,60 @@ export default function App() {
                 setActiveTab('friends');
                 void loadMetaStatus();
               }}
-              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              aria-current={activeTab === 'friends' ? 'page' : undefined}
+              title="Друзья (2)"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
                 activeTab === 'friends'
                   ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
                   : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
               }`}
             >
-              [2] друзья
+              <Users
+                className="w-3.5 h-3.5 shrink-0"
+                strokeWidth={activeTab === 'friends' ? 2.2 : 1.75}
+                aria-hidden="true"
+              />
+              <span>друзья</span>
               {incomingFriendCount > 0 && (
-                <span className="ml-1 text-[#f7768e] font-bold">({incomingFriendCount})</span>
+                <span className="text-[#f7768e] font-bold">({incomingFriendCount})</span>
               )}
             </button>
             <button
               type="button"
               onClick={() => setActiveTab('categories')}
-              className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+              aria-current={activeTab === 'categories' ? 'page' : undefined}
+              title="Категории (3)"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
                 activeTab === 'categories'
                   ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
                   : 'border-[#262b3d] text-[#7982a9] hover:text-[#c0caf5]'
               }`}
             >
-              [3] категории
+              <LayoutGrid
+                className="w-3.5 h-3.5 shrink-0"
+                strokeWidth={activeTab === 'categories' ? 2.2 : 1.75}
+                aria-hidden="true"
+              />
+              <span>категории</span>
             </button>
             {user.isAdmin && (
               <button
                 type="button"
                 onClick={() => setActiveTab('admin')}
-                className={`px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
+                aria-current={activeTab === 'admin' ? 'page' : undefined}
+                title="Админ (4)"
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer transition-colors ${
                   activeTab === 'admin'
                     ? 'border-[#bb9af7] bg-[#bb9af7]/15 text-[#bb9af7]'
                     : 'border-[#262b3d] text-[#bb9af7]/80 hover:border-[#bb9af7]/60 hover:text-[#bb9af7]'
                 }`}
               >
-                [4] админ
+                <Shield
+                  className="w-3.5 h-3.5 shrink-0"
+                  strokeWidth={activeTab === 'admin' ? 2.2 : 1.75}
+                  aria-hidden="true"
+                />
+                <span>админ</span>
               </button>
             )}
           </nav>

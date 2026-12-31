@@ -171,7 +171,7 @@ public class AdminService {
             "SELECT status, COUNT(*) AS cnt FROM items GROUP BY status",
             rs -> {
                 String status = rs.getString("status");
-                if (status != null) {
+                if (status != null && result.containsKey(status)) {
                     result.put(status, rs.getLong("cnt"));
                 }
             }

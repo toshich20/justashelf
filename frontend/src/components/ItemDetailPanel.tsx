@@ -19,9 +19,7 @@ interface ItemDetailPanelProps {
 }
 
 const STATUS_STYLE: Record<ItemStatus, { label: string; color: string }> = {
-  INBOX: { label: '[inbox]', color: '#e0af68' },
   SAVED: { label: '[saved]', color: '#7dcfff' },
-  DONE: { label: '[done]', color: '#9ece6a' },
   ARCHIVED: { label: '[archived]', color: '#565f89' },
 };
 
@@ -239,8 +237,8 @@ export function ItemDetailPanel({
       {/* Status Switcher + Actions */}
       <div className="pt-3 border-t border-[#262b3d] space-y-2.5">
         {!readOnly && onStatusChange && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1">
-            {(['INBOX', 'SAVED', 'DONE', 'ARCHIVED'] as ItemStatus[]).map((st) => {
+          <div className="grid grid-cols-2 gap-1">
+            {(['SAVED', 'ARCHIVED'] as ItemStatus[]).map((st) => {
               const info = STATUS_STYLE[st];
               const active = item.status === st;
               return (

@@ -1,5 +1,5 @@
 export type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
-export type ItemStatus = 'INBOX' | 'SAVED' | 'DONE' | 'ARCHIVED';
+export type ItemStatus = 'SAVED' | 'ARCHIVED';
 export type FieldType = 'string' | 'number' | 'url' | 'list' | 'boolean';
 
 export interface UserProfile {
