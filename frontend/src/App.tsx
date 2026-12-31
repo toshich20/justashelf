@@ -939,8 +939,10 @@ export default function App() {
           <span><b className="text-ink-dim">?</b>:help</span>
         </div>
         <div>
-          {normalizeTheme(user.theme) === 'modern'
-            ? 'justashelf // dark gray'
+          {normalizeTheme(user.theme) === 'polinni_light'
+            ? 'justashelf // polinni light'
+            : normalizeTheme(user.theme) === 'polinni_dark'
+            ? 'justashelf // polinni dark'
             : 'justashelf // system24 tui'}
         </div>
       </footer>

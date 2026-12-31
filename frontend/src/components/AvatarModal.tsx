@@ -8,6 +8,7 @@ import {
   effectiveAccentColor,
   normalizeAccentColor,
   normalizeTheme,
+  themeDisplayName,
 } from '../utils/theme';
 import { AccentColorPicker } from './AccentColorPicker';
 import { TuiPanel } from './TuiPanel';
@@ -26,13 +27,18 @@ const THEME_OPTIONS: {
 }[] = [
   {
     id: 'tui',
-    label: 'TUI (System24)',
-    subtitle: 'По умолчанию · терминальные рамки',
+    label: 'TUI',
+    subtitle: 'По умолчанию · терминал',
   },
   {
-    id: 'modern',
-    label: 'Тёмно-серая',
-    subtitle: 'Строгий стиль · со скруглениями',
+    id: 'polinni_dark',
+    label: 'Polinni Dark',
+    subtitle: 'Тёмная · скругления',
+  },
+  {
+    id: 'polinni_light',
+    label: 'Polinni Light',
+    subtitle: 'Светлая · скругления',
   },
 ];
 
@@ -46,8 +52,9 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentTheme = normalizeTheme(user.theme);
-  const modernPreviewAccent = effectiveAccentColor('modern', user.accentColor);
   const tuiPreviewAccent = effectiveAccentColor('tui', user.accentColor);
+  const polinniDarkAccent = effectiveAccentColor('polinni_dark', user.accentColor);
+  const polinniLightAccent = effectiveAccentColor('polinni_light', user.accentColor);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -124,11 +131,7 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
     try {
       const updated = await api.updateTheme(nextTheme);
       onUpdated(updated);
-      setNotice(
-        nextTheme === 'modern'
-          ? 'Включена строгая тёмно-серая тема'
-          : 'Включена классическая TUI тема'
-      );
+      setNotice(`Включена тема ${themeDisplayName(nextTheme)}`);
     } catch (err) {
       applyTheme(currentTheme);
       setError(err instanceof Error ? err.message : 'Не удалось сохранить тему оформления');
@@ -166,7 +169,7 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
       className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4 overflow-y-auto"
       onClick={onClose}
     >
-      <div className="w-full max-w-md my-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-lg my-auto" onClick={(e) => e.stopPropagation()}>
         <TuiPanel
           title={`profile :: @${user.username}`}
           rightLabel={
@@ -179,7 +182,7 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
             </button>
           }
           active
-          bodyClassName="max-h-[82dvh] overflow-y-auto"
+          bodyClassName="max-h-[84dvh] overflow-y-auto"
         >
           <div className="space-y-4">
             <div className="flex items-center gap-4">
@@ -243,7 +246,7 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
             </div>
 
             {/* Interface Theme Selector */}
-            <div className="pt-3 border-t border-line space-y-2">
+            <div className="pt-3 border-t border-line space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[0.72rem] uppercase tracking-wider text-ink-dim font-medium">
                   тема интерфейса
@@ -251,10 +254,9 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                 <span className="text-[0.68rem] text-ink-muted">сохраняется в профиле</span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-3 gap-2">
                 {THEME_OPTIONS.map((opt) => {
                   const selected = currentTheme === opt.id;
-                  const isModernPreview = opt.id === 'modern';
                   return (
                     <button
                       key={opt.id}
@@ -262,14 +264,14 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                       disabled={themeBusy}
                       aria-pressed={selected}
                       onClick={() => void handleSelectTheme(opt.id)}
-                      className={`text-left border rounded-card p-2.5 space-y-2 cursor-pointer transition-colors ${
+                      className={`text-left border rounded-card p-2 space-y-2 cursor-pointer transition-colors ${
                         selected
                           ? 'border-accent bg-accent/10'
                           : 'border-line bg-canvas hover:border-line-strong'
                       }`}
                     >
                       {/* Mini visual preview of theme */}
-                      {isModernPreview ? (
+                      {opt.id === 'polinni_dark' ? (
                         <div
                           className="theme-preview-rounded p-1.5 border"
                           style={{
@@ -292,12 +294,12 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                               }}
                             >
                               <span
-                                className="inline-block w-7 h-1.5 theme-preview-rounded-sm"
+                                className="inline-block w-6 h-1.5 theme-preview-rounded-sm"
                                 style={{ backgroundColor: '#eceef2', opacity: 0.75 }}
                               />
                               <span
-                                className="inline-block w-3 h-1.5 theme-preview-rounded-sm"
-                                style={{ backgroundColor: modernPreviewAccent }}
+                                className="inline-block w-2.5 h-1.5 theme-preview-rounded-sm"
+                                style={{ backgroundColor: polinniDarkAccent }}
                               />
                             </div>
                             <div className="p-1.5 space-y-1">
@@ -311,6 +313,52 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                               <div
                                 className="h-2 w-2/3 theme-preview-rounded-sm"
                                 style={{ backgroundColor: '#2c3038' }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      ) : opt.id === 'polinni_light' ? (
+                        <div
+                          className="theme-preview-rounded p-1.5 border"
+                          style={{
+                            backgroundColor: '#f3f4f6',
+                            borderColor: '#dcdfe6',
+                          }}
+                        >
+                          <div
+                            className="theme-preview-rounded-sm border overflow-hidden"
+                            style={{
+                              backgroundColor: '#ffffff',
+                              borderColor: '#c2c8d4',
+                            }}
+                          >
+                            <div
+                              className="px-1.5 py-0.5 flex items-center justify-between border-b"
+                              style={{
+                                backgroundColor: '#f8f9fb',
+                                borderColor: '#dcdfe6',
+                              }}
+                            >
+                              <span
+                                className="inline-block w-6 h-1.5 theme-preview-rounded-sm"
+                                style={{ backgroundColor: '#181a1f', opacity: 0.65 }}
+                              />
+                              <span
+                                className="inline-block w-2.5 h-1.5 theme-preview-rounded-sm"
+                                style={{ backgroundColor: polinniLightAccent }}
+                              />
+                            </div>
+                            <div className="p-1.5 space-y-1">
+                              <div
+                                className="h-2 w-full theme-preview-rounded-sm border"
+                                style={{
+                                  backgroundColor: '#f3f4f6',
+                                  borderColor: '#dcdfe6',
+                                }}
+                              />
+                              <div
+                                className="h-2 w-2/3 theme-preview-rounded-sm"
+                                style={{ backgroundColor: '#e5e7eb' }}
                               />
                             </div>
                           </div>
@@ -357,15 +405,15 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                       <div className="space-y-0.5">
                         <div className="flex items-center justify-between gap-1">
                           <span
-                            className={`text-xs font-semibold truncate ${
+                            className={`text-[0.72rem] font-semibold truncate ${
                               selected ? 'text-accent' : 'text-ink'
                             }`}
                           >
                             {opt.label}
                           </span>
-                          {selected && <Check className="w-3.5 h-3.5 text-accent shrink-0" />}
+                          {selected && <Check className="w-3 h-3 text-accent shrink-0" />}
                         </div>
-                        <div className="text-[0.65rem] text-ink-muted leading-tight">
+                        <div className="text-[0.62rem] text-ink-muted leading-tight">
                           {opt.subtitle}
                         </div>
                       </div>

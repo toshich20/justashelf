@@ -26,7 +26,7 @@ public class AuthDtos {
 
     public record UpdateThemeRequest(
         @NotBlank
-        @Pattern(regexp = "^(tui|modern)$", message = "Недопустимая тема оформления")
+        @Pattern(regexp = "^(tui|polinni_dark|polinni_light|modern)$", message = "Недопустимая тема оформления")
         String theme
     ) {}
 

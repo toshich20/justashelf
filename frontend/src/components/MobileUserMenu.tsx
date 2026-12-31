@@ -1,6 +1,6 @@
 import { ChevronDown, LayoutGrid, LogOut, Palette } from 'lucide-react';
 import type { ActiveTab, AiStatus, TelegramStatus, UiTheme, UserProfile } from '../types';
-import { normalizeTheme } from '../utils/theme';
+import { normalizeTheme, themeDisplayName } from '../utils/theme';
 import { AccentColorPicker } from './AccentColorPicker';
 import { UserAvatar } from './UserAvatar';
 
@@ -128,36 +128,32 @@ export function MobileUserMenu({
                   <span>Тема интерфейса</span>
                 </span>
                 <span className="text-[0.64rem] text-ink-muted">
-                  {currentTheme === 'modern' ? 'тёмно-серая' : 'TUI'}
+                  {themeDisplayName(currentTheme)}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-1">
-                <button
-                  type="button"
-                  disabled={savingTheme}
-                  onClick={() => onChangeTheme('tui')}
-                  aria-pressed={currentTheme === 'tui'}
-                  className={`py-1 px-2 text-[0.7rem] border rounded-chip cursor-pointer transition-colors ${
-                    currentTheme === 'tui'
-                      ? 'border-accent bg-accent/15 text-accent font-semibold'
-                      : 'border-line bg-elevated text-ink-dim hover:text-ink hover:border-line-strong'
-                  }`}
-                >
-                  TUI
-                </button>
-                <button
-                  type="button"
-                  disabled={savingTheme}
-                  onClick={() => onChangeTheme('modern')}
-                  aria-pressed={currentTheme === 'modern'}
-                  className={`py-1 px-2 text-[0.7rem] border rounded-chip cursor-pointer transition-colors ${
-                    currentTheme === 'modern'
-                      ? 'border-accent bg-accent/15 text-accent font-semibold'
-                      : 'border-line bg-elevated text-ink-dim hover:text-ink hover:border-line-strong'
-                  }`}
-                >
-                  Тёмно-серая
-                </button>
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    ['tui', 'TUI'],
+                    ['polinni_dark', 'Polinni Dark'],
+                    ['polinni_light', 'Polinni Light'],
+                  ] as [UiTheme, string][]
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={savingTheme}
+                    onClick={() => onChangeTheme(id)}
+                    aria-pressed={currentTheme === id}
+                    className={`py-1 px-1 text-[0.65rem] border rounded-chip cursor-pointer transition-colors text-center leading-tight ${
+                      currentTheme === id
+                        ? 'border-accent bg-accent/15 text-accent font-semibold'
+                        : 'border-line bg-elevated text-ink-dim hover:text-ink hover:border-line-strong'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
 
               <AccentColorPicker

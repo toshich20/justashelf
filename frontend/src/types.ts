@@ -1,7 +1,7 @@
 export type ActiveTab = 'shelf' | 'friends' | 'categories' | 'admin';
 export type ItemStatus = 'SAVED' | 'ARCHIVED';
 export type FieldType = 'string' | 'number' | 'url' | 'list' | 'boolean';
-export type UiTheme = 'tui' | 'modern';
+export type UiTheme = 'tui' | 'polinni_dark' | 'polinni_light';
 
 export interface UserProfile {
   id: number;

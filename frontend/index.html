@@ -18,14 +18,28 @@
         try {
           var hasToken = !!localStorage.getItem('justashelf_token');
           var saved = hasToken ? localStorage.getItem('justashelf_theme') : null;
-          var theme = saved === 'modern' ? 'modern' : 'tui';
+          var theme =
+            saved === 'polinni_light'
+              ? 'polinni_light'
+              : saved === 'polinni_dark' || saved === 'modern'
+              ? 'polinni_dark'
+              : 'tui';
           document.documentElement.dataset.theme = theme;
           var accent = hasToken ? localStorage.getItem('justashelf_accent') : null;
           if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
             document.documentElement.style.setProperty('--accent-primary', accent.toLowerCase());
           }
           var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'modern' ? '#111214' : '#0c0e14');
+          if (meta) {
+            meta.setAttribute(
+              'content',
+              theme === 'polinni_light'
+                ? '#f3f4f6'
+                : theme === 'polinni_dark'
+                ? '#111214'
+                : '#0c0e14'
+            );
+          }
         } catch (e) {}
       })();
     </script>

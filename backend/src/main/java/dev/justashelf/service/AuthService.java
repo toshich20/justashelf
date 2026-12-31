@@ -93,7 +93,11 @@ public class AuthService {
     public UserProfile updateTheme(Long userId, String theme) {
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не найден"));
-        String normalized = "modern".equalsIgnoreCase(theme) ? "modern" : "tui";
+        String normalized = switch (theme == null ? "" : theme.trim().toLowerCase()) {
+            case "polinni_dark", "modern" -> "polinni_dark";
+            case "polinni_light" -> "polinni_light";
+            default -> "tui";
+        };
         user.setTheme(normalized);
         user = userRepository.save(user);
         return toProfile(user);

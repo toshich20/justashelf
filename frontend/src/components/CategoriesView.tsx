@@ -303,7 +303,7 @@ export function CategoriesView({ categories, initialSelectedId, onRefresh }: Cat
                       onClick={() => setAccentColor(c)}
                       style={{ backgroundColor: c }}
                       className={`w-6 h-6 rounded-chip cursor-pointer border-2 ${
-                        accentColor === c ? 'border-white' : 'border-transparent'
+                        accentColor === c ? 'border-ink' : 'border-transparent'
                       }`}
                     />
                   ))}

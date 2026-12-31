@@ -27,6 +27,7 @@
 
 :root,
 :root[data-theme="tui"] {
+  color-scheme: dark;
   --bg-canvas: #0c0e14;
   --bg-deep: #090b10;
   --bg-panel: #11131b;
@@ -56,7 +57,8 @@
   --ui-panel-shadow: none;
 }
 
-:root[data-theme="modern"] {
+:root[data-theme="polinni_dark"] {
+  color-scheme: dark;
   --bg-canvas: #111214;
   --bg-deep: #0b0c0e;
   --bg-panel: #1a1b1f;
@@ -86,6 +88,37 @@
   --ui-panel-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
 }
 
+:root[data-theme="polinni_light"] {
+  color-scheme: light;
+  --bg-canvas: #f3f4f6;
+  --bg-deep: #e5e7eb;
+  --bg-panel: #ffffff;
+  --bg-panel-header: #f8f9fb;
+  --bg-elevated: #f3f4f6;
+  --bg-hover: #e7e9ef;
+  --border-dim: #dcdfe6;
+  --border-strong: #b4bac7;
+  --border-panel-active: #c2c8d4;
+  --text-main: #181a1f;
+  --text-secondary: #3c414d;
+  --text-dim: #5c6373;
+  --text-muted: #7c8394;
+  --accent-primary: #3b6fb6;
+  --accent-teal: #1d8676;
+  --accent-green: #2f8540;
+  --accent-amber: #b07318;
+  --accent-rose: #c93c47;
+  --accent-purple: #7251b5;
+
+  --ui-font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ui-font-mono: 'JetBrains Mono', 'Fira Code', 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ui-radius-panel: 12px;
+  --ui-radius-card: 10px;
+  --ui-radius-ctrl: 8px;
+  --ui-radius-chip: 6px;
+  --ui-panel-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
 * {
   box-sizing: border-box;
   font-family: var(--ui-font-sans);
@@ -96,7 +129,7 @@ pre {
   font-family: var(--ui-font-mono);
 }
 
-:root:not([data-theme="modern"]) * {
+:root:not([data-theme^="polinni"]) * {
   border-radius: 0 !important;
 }
 
@@ -161,7 +194,7 @@ body, #root {
 ::-webkit-scrollbar-thumb {
   background: var(--border-dim);
 }
-:root[data-theme="modern"] ::-webkit-scrollbar-thumb {
+:root[data-theme^="polinni"] ::-webkit-scrollbar-thumb {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
@@ -169,7 +202,7 @@ body, #root {
 }
 
 @layer components {
-  /* Theme-aware Panel Frame (TUI cut-border title vs Modern rounded card header) */
+  /* Theme-aware Panel Frame (TUI cut-border title vs Polinni rounded card header) */
   .panel-frame {
     position: relative;
     background-color: var(--bg-panel);
@@ -184,7 +217,7 @@ body, #root {
   }
 
   /* TUI mode: embedded system24 floating title in top border */
-  :root:not([data-theme="modern"]) .panel-header {
+  :root:not([data-theme^="polinni"]) .panel-header {
     position: absolute;
     top: -0.62rem;
     left: 0.75rem;
@@ -197,7 +230,7 @@ body, #root {
     z-index: 1;
   }
 
-  :root:not([data-theme="modern"]) .panel-title {
+  :root:not([data-theme^="polinni"]) .panel-title {
     padding: 0 0.375rem;
     background-color: var(--bg-panel);
     font-size: 0.72rem;
@@ -211,12 +244,12 @@ body, #root {
     color: var(--text-dim);
   }
 
-  :root:not([data-theme="modern"]) .panel-frame-active > .panel-header > .panel-title {
+  :root:not([data-theme^="polinni"]) .panel-frame-active > .panel-header > .panel-title {
     color: var(--accent-primary);
     font-weight: 600;
   }
 
-  :root:not([data-theme="modern"]) .panel-right {
+  :root:not([data-theme^="polinni"]) .panel-right {
     padding: 0 0.375rem;
     background-color: var(--bg-panel);
     font-size: 0.72rem;
@@ -228,12 +261,12 @@ body, #root {
     pointer-events: auto;
   }
 
-  :root:not([data-theme="modern"]) .panel-body {
+  :root:not([data-theme^="polinni"]) .panel-body {
     padding: 1rem 0.75rem 0.75rem;
   }
 
-  /* Modern mode: strict dark-gray rounded card with integrated header strip */
-  :root[data-theme="modern"] .panel-header {
+  /* Polinni mode (Dark & Light): strict rounded card with integrated header strip */
+  :root[data-theme^="polinni"] .panel-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -246,7 +279,7 @@ body, #root {
     flex-shrink: 0;
   }
 
-  :root[data-theme="modern"] .panel-title {
+  :root[data-theme^="polinni"] .panel-title {
     font-size: 0.72rem;
     font-weight: 600;
     text-transform: uppercase;
@@ -262,11 +295,11 @@ body, #root {
     white-space: nowrap;
   }
 
-  :root[data-theme="modern"] .panel-frame-active > .panel-header > .panel-title {
+  :root[data-theme^="polinni"] .panel-frame-active > .panel-header > .panel-title {
     color: var(--text-main);
   }
 
-  :root[data-theme="modern"] .panel-right {
+  :root[data-theme^="polinni"] .panel-right {
     font-size: 0.72rem;
     color: var(--text-muted);
     display: inline-flex;
@@ -276,7 +309,7 @@ body, #root {
     flex-shrink: 0;
   }
 
-  :root[data-theme="modern"] .panel-body {
+  :root[data-theme^="polinni"] .panel-body {
     padding: 0.8rem 0.85rem;
   }
 
@@ -297,8 +330,12 @@ body, #root {
     border-color: var(--accent-primary);
   }
 
-  :root[data-theme="modern"] .tui-input:focus {
+  :root[data-theme^="polinni"] .tui-input:focus {
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-primary) 18%, transparent);
+  }
+
+  :root[data-theme="polinni_light"] .tui-input:focus {
+    background-color: #ffffff;
   }
 
   .tui-input::placeholder {
@@ -327,7 +364,7 @@ body, #root {
     background-color: var(--bg-hover);
   }
 
-  :root[data-theme="modern"] .tui-btn:hover:not(:disabled) {
+  :root[data-theme^="polinni"] .tui-btn:hover:not(:disabled) {
     border-color: var(--border-strong);
     color: var(--text-main);
     background-color: var(--bg-hover);
@@ -344,10 +381,16 @@ body, #root {
     color: var(--accent-primary);
   }
 
-  :root[data-theme="modern"] .tui-btn-primary {
+  :root[data-theme="polinni_dark"] .tui-btn-primary {
     border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
     background-color: color-mix(in srgb, var(--accent-primary) 16%, transparent);
     color: var(--text-main);
+  }
+
+  :root[data-theme="polinni_light"] .tui-btn-primary {
+    border-color: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+    background-color: color-mix(in srgb, var(--accent-primary) 11%, transparent);
+    color: var(--accent-primary);
   }
 
   .tui-btn-primary:hover:not(:disabled) {
@@ -355,10 +398,16 @@ body, #root {
     color: #ffffff;
   }
 
-  :root[data-theme="modern"] .tui-btn-primary:hover:not(:disabled) {
+  :root[data-theme="polinni_dark"] .tui-btn-primary:hover:not(:disabled) {
     border-color: var(--accent-primary);
     background-color: color-mix(in srgb, var(--accent-primary) 26%, transparent);
     color: #ffffff;
+  }
+
+  :root[data-theme="polinni_light"] .tui-btn-primary:hover:not(:disabled) {
+    border-color: var(--accent-primary);
+    background-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    color: var(--text-main);
   }
 
   .tui-btn-danger {
@@ -385,11 +434,11 @@ body, #root {
   }
 
   /* Theme-conditional display helpers */
-  :root[data-theme="modern"] .tui-only {
+  :root[data-theme^="polinni"] .tui-only {
     display: none;
   }
 
-  :root:not([data-theme="modern"]) .modern-only {
+  :root:not([data-theme^="polinni"]) .modern-only {
     display: none;
   }
 }

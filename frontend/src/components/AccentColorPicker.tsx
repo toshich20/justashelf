@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, Pipette, RotateCcw } from 'lucide-react';
 import type { UiTheme } from '../types';
 import {
-  ACCENT_COLOR_PRESETS,
+  accentPresetsForTheme,
   applyAccentColor,
   DEFAULT_ACCENT_BY_THEME,
   effectiveAccentColor,
@@ -37,6 +37,7 @@ export function AccentColorPicker({
   const normalizedSaved = normalizeAccentColor(accentColor);
   const currentColor = effectiveAccentColor(theme, accentColor);
   const defaultColor = DEFAULT_ACCENT_BY_THEME[theme];
+  const presets = accentPresetsForTheme(theme);
   const [draftColor, setDraftColor] = useState(currentColor);
   const debounceRef = useRef<number | null>(null);
   const onChangeRef = useRef(onChange);
@@ -103,7 +104,7 @@ export function AccentColorPicker({
       >
         <span className="inline-flex items-center gap-2 min-w-0 text-[0.7rem] text-ink-dim group-hover:text-ink transition-colors">
           <span
-            className="w-3.5 h-3.5 rounded-chip border border-white/20 shrink-0"
+            className="w-3.5 h-3.5 rounded-chip border border-line-strong shrink-0"
             style={{ backgroundColor: draftColor }}
             aria-hidden="true"
           />
@@ -122,7 +123,7 @@ export function AccentColorPicker({
       {open && (
         <div className="space-y-2 pt-0.5">
           <div className="grid grid-cols-5 gap-1.5">
-            {ACCENT_COLOR_PRESETS.map((preset) => {
+            {presets.map((preset) => {
               const selected = draftColor.toLowerCase() === preset.hex.toLowerCase();
               const checkDark = isLightHex(preset.hex);
               return (
@@ -137,8 +138,8 @@ export function AccentColorPicker({
                   style={{ backgroundColor: preset.hex }}
                   className={`h-6 rounded-chip border cursor-pointer flex items-center justify-center transition-transform active:scale-95 ${
                     selected
-                      ? 'border-white ring-1 ring-white/50'
-                      : 'border-black/30 hover:border-white/70'
+                      ? 'border-ink ring-1 ring-ink/45'
+                      : 'border-black/20 hover:border-ink/60'
                   }`}
                 >
                   {selected && (
