@@ -1,6 +1,7 @@
 import { ChevronDown, LayoutGrid, LogOut, Palette } from 'lucide-react';
 import type { ActiveTab, AiStatus, TelegramStatus, UiTheme, UserProfile } from '../types';
 import { normalizeTheme } from '../utils/theme';
+import { AccentColorPicker } from './AccentColorPicker';
 import { UserAvatar } from './UserAvatar';
 
 interface MobileUserMenuProps {
@@ -11,10 +12,12 @@ interface MobileUserMenuProps {
   aiStatus: AiStatus | null;
   telegramStatus: TelegramStatus | null;
   savingTheme?: boolean;
+  savingAccent?: boolean;
   onToggle: () => void;
   onClose: () => void;
   onOpenAvatar: () => void;
   onChangeTheme: (theme: UiTheme) => void;
+  onChangeAccentColor: (accentColor: string | null) => void;
   onOpenCategories: () => void;
   onOpenYtAuth: () => void;
   onOpenTelegram: () => void;
@@ -30,10 +33,12 @@ export function MobileUserMenu({
   aiStatus,
   telegramStatus,
   savingTheme = false,
+  savingAccent = false,
   onToggle,
   onClose,
   onOpenAvatar,
   onChangeTheme,
+  onChangeAccentColor,
   onOpenCategories,
   onOpenYtAuth,
   onOpenTelegram,
@@ -154,6 +159,14 @@ export function MobileUserMenu({
                   Тёмно-серая
                 </button>
               </div>
+
+              <AccentColorPicker
+                theme={currentTheme}
+                accentColor={user.accentColor}
+                saving={savingAccent}
+                embedded
+                onChange={onChangeAccentColor}
+              />
             </div>
 
             <button

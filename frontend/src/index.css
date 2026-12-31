@@ -35,7 +35,7 @@
   --bg-hover: #1b2030;
   --border-dim: #262b3d;
   --border-strong: #565f89;
-  --border-panel-active: #7dcfff;
+  --border-panel-active: var(--accent-primary);
   --text-main: #c0caf5;
   --text-secondary: #a9b1d6;
   --text-dim: #7982a9;
@@ -111,6 +111,15 @@ pre {
 
 .theme-preview-rounded-sm {
   border-radius: 4px !important;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--ui-radius-chip);
 }
 
 ::selection {

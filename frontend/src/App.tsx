@@ -19,7 +19,14 @@ import { TuiPanel } from './components/TuiPanel';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
 import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UiTheme, UserProfile } from './types';
 import { useBackButtonClose } from './utils/backNavigation';
-import { applyTheme, clearCachedTheme, normalizeTheme } from './utils/theme';
+import {
+  applyAccentColor,
+  applyTheme,
+  applyUserAppearance,
+  clearCachedTheme,
+  normalizeAccentColor,
+  normalizeTheme,
+} from './utils/theme';
 
 export default function App() {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -54,6 +61,7 @@ export default function App() {
   const [mobileInspectorOpen, setMobileInspectorOpen] = useState(false);
   const [loadingItems, setLoadingItems] = useState(false);
   const [savingTheme, setSavingTheme] = useState(false);
+  const [savingAccent, setSavingAccent] = useState(false);
 
   const searchInputRef = useRef<HTMLInputElement>(null);
 
@@ -67,7 +75,7 @@ export default function App() {
       try {
         const profile = await api.me();
         setUser(profile);
-        applyTheme(profile.theme);
+        applyUserAppearance(profile.theme, profile.accentColor);
       } catch {
         setToken(null);
         clearCachedTheme();
@@ -78,10 +86,10 @@ export default function App() {
     void initAuth();
   }, []);
 
-  // Keep DOM theme in sync with authenticated user profile
+  // Keep DOM theme & accent color in sync with authenticated user profile
   useEffect(() => {
     if (user) {
-      applyTheme(user.theme);
+      applyUserAppearance(user.theme, user.accentColor);
     } else if (authChecked) {
       clearCachedTheme();
     }
@@ -305,6 +313,26 @@ export default function App() {
     }
   }
 
+  async function handleChangeAccentColor(nextAccent: string | null) {
+    if (!user || savingAccent) return;
+    const normalizedNext = normalizeAccentColor(nextAccent);
+    const prevAccent = normalizeAccentColor(user.accentColor);
+    if (normalizedNext === prevAccent) return;
+    setSavingAccent(true);
+    setUser((prev) => (prev ? { ...prev, accentColor: normalizedNext } : prev));
+    applyAccentColor(normalizedNext);
+    try {
+      const updated = await api.updateAccentColor(normalizedNext);
+      setUser(updated);
+      applyAccentColor(updated.accentColor);
+    } catch {
+      setUser((prev) => (prev ? { ...prev, accentColor: prevAccent } : prev));
+      applyAccentColor(prevAccent);
+    } finally {
+      setSavingAccent(false);
+    }
+  }
+
   function handleLogout() {
     setMobileUserMenuOpen(false);
     setMobileShelfDrawer(null);
@@ -355,7 +383,7 @@ export default function App() {
     return (
       <AuthScreen
         onSuccess={(u) => {
-          applyTheme(u.theme);
+          applyUserAppearance(u.theme, u.accentColor);
           setUser(u);
         }}
       />
@@ -485,10 +513,12 @@ export default function App() {
             aiStatus={aiStatus}
             telegramStatus={telegramStatus}
             savingTheme={savingTheme}
+            savingAccent={savingAccent}
             onToggle={() => setMobileUserMenuOpen((v) => !v)}
             onClose={() => setMobileUserMenuOpen(false)}
             onOpenAvatar={() => setAvatarModalOpen(true)}
             onChangeTheme={(nextTheme) => void handleChangeTheme(nextTheme)}
+            onChangeAccentColor={(nextAccent) => void handleChangeAccentColor(nextAccent)}
             onOpenCategories={() => handleMobileSelectTab('categories')}
             onOpenYtAuth={() => setYtAuthOpen(true)}
             onOpenTelegram={() => setTgModalOpen(true)}

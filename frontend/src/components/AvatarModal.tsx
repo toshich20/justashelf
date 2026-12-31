@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Trash2, Upload } from 'lucide-react';
 import { api } from '../api';
 import type { UiTheme, UserProfile } from '../types';
-import { applyTheme, normalizeTheme } from '../utils/theme';
+import {
+  applyAccentColor,
+  applyTheme,
+  effectiveAccentColor,
+  normalizeAccentColor,
+  normalizeTheme,
+} from '../utils/theme';
+import { AccentColorPicker } from './AccentColorPicker';
 import { TuiPanel } from './TuiPanel';
 import { UserAvatar } from './UserAvatar';
 
@@ -32,12 +39,15 @@ const THEME_OPTIONS: {
 export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
   const [busy, setBusy] = useState(false);
   const [themeBusy, setThemeBusy] = useState(false);
+  const [accentBusy, setAccentBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentTheme = normalizeTheme(user.theme);
+  const modernPreviewAccent = effectiveAccentColor('modern', user.accentColor);
+  const tuiPreviewAccent = effectiveAccentColor('tui', user.accentColor);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -124,6 +134,30 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
       setError(err instanceof Error ? err.message : 'Не удалось сохранить тему оформления');
     } finally {
       setThemeBusy(false);
+    }
+  }
+
+  async function handleSelectAccentColor(nextAccent: string | null) {
+    const normalizedNext = normalizeAccentColor(nextAccent);
+    const prevAccent = normalizeAccentColor(user.accentColor);
+    if (normalizedNext === prevAccent || accentBusy) return;
+    setAccentBusy(true);
+    setError('');
+    setNotice('');
+    applyAccentColor(normalizedNext);
+    try {
+      const updated = await api.updateAccentColor(normalizedNext);
+      onUpdated(updated);
+      setNotice(
+        normalizedNext
+          ? `Акцентный цвет обновлён (${normalizedNext})`
+          : 'Возвращён акцентный цвет по умолчанию'
+      );
+    } catch (err) {
+      applyAccentColor(prevAccent);
+      setError(err instanceof Error ? err.message : 'Не удалось сохранить акцентный цвет');
+    } finally {
+      setAccentBusy(false);
     }
   }
 
@@ -263,7 +297,7 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                               />
                               <span
                                 className="inline-block w-3 h-1.5 theme-preview-rounded-sm"
-                                style={{ backgroundColor: '#7ca7db' }}
+                                style={{ backgroundColor: modernPreviewAccent }}
                               />
                             </div>
                             <div className="p-1.5 space-y-1">
@@ -293,14 +327,14 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                             className="relative border mt-1 pt-2 px-1.5 pb-1.5 space-y-1"
                             style={{
                               backgroundColor: '#11131b',
-                              borderColor: '#7dcfff',
+                              borderColor: tuiPreviewAccent,
                             }}
                           >
                             <span
                               className="absolute -top-1.5 left-1.5 px-1 text-[7px] leading-none font-mono uppercase"
                               style={{
                                 backgroundColor: '#11131b',
-                                color: '#7dcfff',
+                                color: tuiPreviewAccent,
                               }}
                             >
                               tui
@@ -339,6 +373,13 @@ export function AvatarModal({ user, onUpdated, onClose }: AvatarModalProps) {
                   );
                 })}
               </div>
+
+              <AccentColorPicker
+                theme={currentTheme}
+                accentColor={user.accentColor}
+                saving={accentBusy}
+                onChange={(color) => void handleSelectAccentColor(color)}
+              />
             </div>
 
             {notice && (

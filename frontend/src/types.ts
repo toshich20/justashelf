@@ -9,6 +9,7 @@ export interface UserProfile {
   displayName: string;
   avatarUrl?: string | null;
   theme: UiTheme;
+  accentColor?: string | null;
   createdAt: string;
   isAdmin: boolean;
 }

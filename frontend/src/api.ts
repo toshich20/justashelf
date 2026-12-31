@@ -101,6 +101,12 @@ export const api = {
       body: JSON.stringify({ theme }),
     });
   },
+  updateAccentColor(accentColor: string | null) {
+    return request<UserProfile>('/api/auth/me/accent-color', {
+      method: 'PATCH',
+      body: JSON.stringify({ accentColor }),
+    });
+  },
 
   // Categories
   listCategories() {

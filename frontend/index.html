@@ -20,6 +20,10 @@
           var saved = hasToken ? localStorage.getItem('justashelf_theme') : null;
           var theme = saved === 'modern' ? 'modern' : 'tui';
           document.documentElement.dataset.theme = theme;
+          var accent = hasToken ? localStorage.getItem('justashelf_accent') : null;
+          if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+            document.documentElement.style.setProperty('--accent-primary', accent.toLowerCase());
+          }
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute('content', theme === 'modern' ? '#111214' : '#0c0e14');
         } catch (e) {}

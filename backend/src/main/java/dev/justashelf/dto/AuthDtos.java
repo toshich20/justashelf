@@ -30,12 +30,18 @@ public class AuthDtos {
         String theme
     ) {}
 
+    public record UpdateAccentColorRequest(
+        @Pattern(regexp = "^#[0-9a-fA-F]{6}$", message = "Цвет должен быть в формате #RRGGBB")
+        String accentColor
+    ) {}
+
     public record UserProfile(
         Long id,
         String username,
         String displayName,
         String avatarUrl,
         String theme,
+        String accentColor,
         Instant createdAt,
         boolean isAdmin
     ) {}

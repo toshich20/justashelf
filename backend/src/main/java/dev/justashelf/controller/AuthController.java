@@ -53,4 +53,12 @@ public class AuthController {
     ) {
         return authService.updateTheme(user.id(), req.theme());
     }
+
+    @PatchMapping("/me/accent-color")
+    public UserProfile updateAccentColor(
+        @AuthenticationPrincipal CurrentUser user,
+        @Valid @RequestBody UpdateAccentColorRequest req
+    ) {
+        return authService.updateAccentColor(user.id(), req.accentColor());
+    }
 }
