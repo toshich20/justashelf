@@ -36,10 +36,10 @@ export function MobileUserMenu({
   onLogout,
 }: MobileUserMenuProps) {
   return (
-    <div className="relative md:hidden shrink-0">
+    <div className="relative shrink-0">
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/55"
+          className="fixed inset-0 z-40 bg-black/55 md:bg-transparent"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -52,9 +52,11 @@ export function MobileUserMenu({
         aria-haspopup="menu"
         aria-label="Меню пользователя"
         className={`relative z-50 flex items-center gap-1.5 px-1.5 py-1 border cursor-pointer transition-colors ${
-          open || activeTab === 'categories'
+          open
             ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-            : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] active:border-[#7dcfff]'
+            : activeTab === 'categories'
+              ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff] md:border-[#262b3d] md:bg-[#161925] md:text-[#c0caf5] md:hover:border-[#7dcfff]'
+              : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] active:border-[#7dcfff]'
         }`}
       >
         <UserAvatar
@@ -64,7 +66,7 @@ export function MobileUserMenu({
           size="sm"
           className={open ? 'border-[#7dcfff]' : ''}
         />
-        <span className="hidden min-[480px]:inline text-xs text-[#73daca] max-w-[5.5rem] truncate">
+        <span className="hidden min-[480px]:inline text-xs text-[#73daca] max-w-[5.5rem] md:max-w-[10rem] truncate">
           @{user.username}
         </span>
         <ChevronDown
@@ -86,7 +88,7 @@ export function MobileUserMenu({
               onClose();
               onOpenAvatar();
             }}
-            className="w-full p-3 border-b border-[#262b3d] bg-[#161925] active:bg-[#1b2030] flex items-center gap-3 text-left cursor-pointer transition-colors"
+            className="w-full p-3 border-b border-[#262b3d] bg-[#161925] hover:bg-[#1b2030] active:bg-[#1b2030] flex items-center gap-3 text-left cursor-pointer transition-colors"
           >
             <UserAvatar
               username={user.username}
@@ -116,7 +118,7 @@ export function MobileUserMenu({
               className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors flex items-center justify-between gap-2 ${
                 activeTab === 'categories'
                   ? 'border-[#7dcfff] bg-[#7dcfff]/12 text-[#7dcfff]'
-                  : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] active:border-[#7dcfff] active:text-[#7dcfff]'
+                  : 'border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] hover:text-[#7dcfff] active:border-[#7dcfff] active:text-[#7dcfff]'
               }`}
             >
               <span className="inline-flex items-center gap-2">
@@ -154,8 +156,8 @@ export function MobileUserMenu({
                 title="Настройка YouTube cookies.txt для субтитров и Whisper-транскрибации"
                 className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors flex items-center justify-between gap-2 ${
                   aiStatus.youtubeCookiesConfigured
-                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
-                    : 'border-[#e0af68]/50 bg-[#e0af68]/10 text-[#e0af68]'
+                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] hover:bg-[#9ece6a]/15'
+                    : 'border-[#e0af68]/50 bg-[#e0af68]/10 text-[#e0af68] hover:border-[#7dcfff]'
                 }`}
               >
                 <span>{aiStatus.youtubeCookiesConfigured ? '[YT: ✓]' : '[YT: auth]'}</span>
@@ -177,8 +179,8 @@ export function MobileUserMenu({
                 }
                 className={`w-full text-left text-xs px-2.5 py-2 border cursor-pointer transition-colors ${
                   telegramStatus.linked
-                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
-                    : 'border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff]'
+                    ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a] hover:bg-[#9ece6a]/15'
+                    : 'border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff] hover:border-[#7dcfff]'
                 }`}
               >
                 {telegramStatus.linked ? '[Telegram: авторизован]' : '[получить код для Telegram]'}
@@ -191,7 +193,7 @@ export function MobileUserMenu({
                 onClose();
                 onOpenHelp();
               }}
-              className="w-full text-left text-xs px-2.5 py-2 border border-[#262b3d] bg-[#161925] text-[#c0caf5] active:border-[#7dcfff] active:text-[#7dcfff] cursor-pointer transition-colors flex items-center justify-between gap-2"
+              className="w-full text-left text-xs px-2.5 py-2 border border-[#262b3d] bg-[#161925] text-[#c0caf5] hover:border-[#7dcfff] hover:text-[#7dcfff] active:border-[#7dcfff] active:text-[#7dcfff] cursor-pointer transition-colors flex items-center justify-between gap-2"
             >
               <span className="text-[#7dcfff] font-semibold">[?]</span>
               <span className="flex-1 text-[#7982a9]">Справка и клавиши</span>

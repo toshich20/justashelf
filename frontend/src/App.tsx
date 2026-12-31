@@ -16,7 +16,6 @@ import { MobileUserMenu } from './components/MobileUserMenu';
 import { FiltersPanel, ShelvesList, STATUS_BADGE } from './components/ShelfSidebarPanels';
 import { TelegramLinkModal } from './components/TelegramLinkModal';
 import { TuiPanel } from './components/TuiPanel';
-import { UserAvatar } from './components/UserAvatar';
 import { YouTubeAuthModal } from './components/YouTubeAuthModal';
 import type { ActiveTab, AiStatus, Category, Item, ItemStatus, TelegramStatus, UserProfile } from './types';
 import { useBackButtonClose } from './utils/backNavigation';
@@ -179,19 +178,25 @@ export default function App() {
 
       if (e.key === '?') {
         e.preventDefault();
+        setMobileUserMenuOpen(false);
         setHelpOpen((v) => !v);
       } else if (e.key === 'n') {
         e.preventDefault();
+        setMobileUserMenuOpen(false);
         setEditingItem(null);
         setReanalyzeOnOpen(false);
         setModalOpen(true);
       } else if (e.key === '1') {
+        setMobileUserMenuOpen(false);
         setActiveTab('shelf');
       } else if (e.key === '2') {
+        setMobileUserMenuOpen(false);
         setActiveTab('friends');
       } else if (e.key === '3') {
+        setMobileUserMenuOpen(false);
         setActiveTab('categories');
       } else if (e.key === '4' && user?.isAdmin) {
+        setMobileUserMenuOpen(false);
         setActiveTab('admin');
       } else if (e.key === '/' && activeTab === 'shelf') {
         e.preventDefault();
@@ -240,7 +245,10 @@ export default function App() {
     if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [activeTab, selectedItemId]);
 
-  useBackButtonClose(mobileUserMenuOpen, () => setMobileUserMenuOpen(false));
+  useBackButtonClose(
+    mobileUserMenuOpen && typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches,
+    () => setMobileUserMenuOpen(false)
+  );
   useBackButtonClose(
     modalOpen && typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
     () => {
@@ -415,56 +423,7 @@ export default function App() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-1.5 md:gap-2 md:flex-wrap shrink-0">
-          {(aiStatus || telegramStatus) && (
-            <div className="hidden md:flex items-center gap-1.5">
-              {aiStatus && (
-                <div
-                  title={`${aiStatus.baseUrl} — ${aiStatus.message}`}
-                  className="flex items-center gap-1.5 text-[0.72rem] px-2 py-1 border border-[#262b3d] bg-[#0c0e14]"
-                >
-                  <span className={aiStatus.available ? 'text-[#9ece6a]' : 'text-[#e0af68]'}>
-                    {aiStatus.available ? '●' : '○'}
-                  </span>
-                  <span className="text-[#7982a9]">AI:</span>
-                  <span className="text-[#c0caf5]">{aiStatus.model}</span>
-                </div>
-              )}
-              {aiStatus?.canManageCookies && (
-                <button
-                  type="button"
-                  onClick={() => setYtAuthOpen(true)}
-                  title="Настройка YouTube cookies.txt для субтитров и Whisper-транскрибации"
-                  className={`text-[0.72rem] px-2 py-1 border cursor-pointer transition-colors ${
-                    aiStatus.youtubeCookiesConfigured
-                      ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
-                      : 'border-[#e0af68]/50 bg-[#e0af68]/10 text-[#e0af68] hover:border-[#7dcfff]'
-                  }`}
-                >
-                  {aiStatus.youtubeCookiesConfigured ? '[YT: ✓]' : '[YT: auth]'}
-                </button>
-              )}
-              {telegramStatus && (
-                <button
-                  type="button"
-                  onClick={() => setTgModalOpen(true)}
-                  title={
-                    telegramStatus.linked
-                      ? 'Telegram привязан — нажмите для управления или перепривязки'
-                      : 'Получить одноразовый код для привязки Telegram-бота'
-                  }
-                  className={`text-[0.72rem] px-2 py-1 border cursor-pointer transition-colors ${
-                    telegramStatus.linked
-                      ? 'border-[#9ece6a]/50 bg-[#9ece6a]/10 text-[#9ece6a]'
-                      : 'border-[#7dcfff]/50 bg-[#7dcfff]/10 text-[#7dcfff] hover:border-[#7dcfff]'
-                  }`}
-                >
-                  {telegramStatus.linked ? '[Telegram: авторизован]' : '[получить код для Telegram]'}
-                </button>
-              )}
-            </div>
-          )}
-
+        <div className="flex items-center gap-1.5 md:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -478,40 +437,6 @@ export default function App() {
             <span className="md:hidden">+ добавить</span>
             <span className="hidden md:inline">[+ добавить (n)]</span>
           </button>
-
-          <button
-            type="button"
-            onClick={() => setHelpOpen(true)}
-            title="Горячие клавиши (?)"
-            className="hidden md:inline-flex tui-btn py-1 px-2 text-[#7982a9]"
-          >
-            [?]
-          </button>
-
-          <div className="hidden md:flex items-center gap-2 pl-2 border-l border-[#262b3d] text-xs">
-            <button
-              type="button"
-              onClick={() => setAvatarModalOpen(true)}
-              title="Изменить аватарку профиля"
-              className="flex items-center gap-2 hover:opacity-90 cursor-pointer group"
-            >
-              <UserAvatar
-                username={user.username}
-                displayName={user.displayName}
-                avatarUrl={user.avatarUrl}
-                size="sm"
-                className="group-hover:border-[#7dcfff] transition-colors"
-              />
-              <span className="text-[#73daca] group-hover:underline">@{user.username}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="text-[#565f89] hover:text-[#f7768e] cursor-pointer text-[0.72rem]"
-            >
-              [exit]
-            </button>
-          </div>
 
           <MobileUserMenu
             user={user}
